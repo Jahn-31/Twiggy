@@ -1,0 +1,30 @@
+# Secrets: never commit
+.env
+.env.*
+!.env.example
+
+# Private prep notes (Round 1 marks): kept outside the repo
+SCORING.md
+
+# Dataset: only the JSON files and README are committed
+data/*.csv
+*.zip
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# Node / frontend
+node_modules/
+dist/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Eval run outputs (summaries go in the README)
+evals/runs/

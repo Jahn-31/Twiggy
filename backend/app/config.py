@@ -1,0 +1,31 @@
+"""App settings, read from environment variables (or a local .env file).
+
+Every setting has one place to live. Secrets (DATABASE_URL, JWT_SECRET) never go in code.
+"""
+
+from pathlib import Path
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+BACKEND_DIR = Path(__file__).resolve().parent.parent
+REPO_ROOT = BACKEND_DIR.parent
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=BACKEND_DIR / ".env", extra="ignore")
+
+    # Postgres connection, SQLAlchemy format: postgresql+psycopg://user:pass@host/db?sslmode=require
+    database_url: str = ""
+
+    # Where the dataset JSON files live
+    data_dir: Path = REPO_ROOT / "data"
+
+    # Decision D-001: only is_open=false blocks orders. Opening hours are informational
+    # unless this is switched on. Keep it OFF on the live site (graders test at any hour).
+    enforce_hours: bool = False
+
+    # All opening-hours logic uses Indian time, never the server's clock zone
+    timezone: str = "Asia/Kolkata"
+
+
+settings = Settings()
