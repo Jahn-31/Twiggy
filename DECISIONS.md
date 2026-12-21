@@ -21,7 +21,7 @@ Each design decision: what we chose, what else we considered, and why. Newest la
 - **Why:** it maps one-to-one onto the brief's three pieces and the architecture diagram. The MCP folder is `mcp_server/`, not `mcp/`, so it can never shadow the official `mcp` SDK package.
 
 ## D-004: Database: Postgres, SQLAlchemy 2.0, Alembic
-- **Chose:** Postgres (Neon: a `dev` branch for development, `main` for the live site), SQLAlchemy 2.0 ORM, Alembic migrations, psycopg 3.
+- **Chose:** Postgres (Neon, Singapore region: a `dev` branch for development, `production` for the live site), SQLAlchemy 2.0 ORM, Alembic migrations, psycopg 3. Use Neon's **direct** endpoint (no `-pooler`) for migrations, as Neon recommends for schema changes. The pooled endpoint is for the live app.
 - **Considered:** MongoDB; SQLModel; SQLite for local development.
 - **Why:** the data is relational (user → cart → items → order). Foreign keys and transactions keep it consistent, and per-user isolation is easy to enforce. SQLite lacks arrays and enums, so dev and live would behave differently.
 
