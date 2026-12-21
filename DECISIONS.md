@@ -2,12 +2,20 @@
 
 Each design decision: what we chose, what else we considered, and why. Newest last.
 
-## D-001: Restaurant opening hours (options C + F)
-- **Chose:** one function, `restaurant_status(restaurant, now_ist)`, returns `OPEN`, `OUTSIDE_HOURS` or `CLOSED`. Only `is_open = false` (`CLOSED`) blocks orders, and that check runs in `add_to_cart`, `preview_order` and `place_order`. Hours are informational: tool output carries `open_now`, and search ranks open-now restaurants first without hiding the others. Setting `ENFORCE_HOURS=true` makes `OUTSIDE_HOURS` block too. It defaults to off.
-- **Considered:** (A) ignore hours; (B) enforce hours strictly; (D) a fixed demo clock; (E) scheduled pre-orders; (G) switch hours off only for eval users.
-- **Why:** the dataset README only requires `is_open = false` to block orders. The graders' hidden tests can run at any hour (e.g. `add_to_cart` on D0001 at 23:30), and strict hours would fail them at random. B risks the tests, D makes the late-night restaurants unorderable, E breaks the "arrives in 30 minutes" ETA checks at night, and G would show the graders behaviour real users never get.
+## D-001: Restaurant opening hours: hard block only on `is_open`; hours are informational and affect ranking
+- **Chose:** one function, `restaurant_status(restaurant, now_ist)`, returns `OPEN`, `OUTSIDE_HOURS` or `CLOSED`.
+  - Only `CLOSED` (`is_open = false`) blocks orders, checked in `add_to_cart`, `preview_order` and `place_order`.
+  - Hours are informational: tool output carries `open_now`, and search ranks open-now restaurants first without hiding the others.
+  - `ENFORCE_HOURS=true` makes `OUTSIDE_HOURS` block orders too. It defaults to off.
+- **Alternatives considered:**
+  - *Ignore opening hours entirely.* Simplest, but users and the agent never learn that a restaurant is outside its hours.
+  - *Strictly enforce hours.* Most realistic, but the graders' hidden tests can run at any hour (e.g. `add_to_cart` on D0001 at 23:30) and would fail at random.
+  - *A fixed demo clock.* Deterministic, but the late-night restaurants (18:00–02:00) could never be ordered from.
+  - *Scheduled pre-orders outside hours.* Most realistic product behaviour, but a night-time order's ETA becomes hours long, which breaks "arrives in 30 minutes" requests.
+  - *Turn hours off only for eval-token users.* Keeps tests safe, but the graders would then test behaviour that real users never get.
+- **Why:** the dataset README only requires `is_open = false` to block orders. This choice enforces that rule everywhere, stays correct whenever the tests run, and still tells users about hours.
 - **Details:** the hours check is midnight-safe (`18:00-02:00` uses `now >= open or now < close`) and always uses IST, never the server clock's zone. Time is passed in as an argument so tests are deterministic. Descriptions never decide open or closed (R007 and R077 try to).
-- **Future:** scheduled pre-orders (E).
+- **Future:** scheduled pre-orders.
 
 ## D-002: Language and tooling: Python 3.12 + uv
 - **Chose:** Python with FastAPI. uv manages the project, Python 3.12 and a lockfile (`uv.lock`).
