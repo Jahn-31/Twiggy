@@ -17,7 +17,8 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.commerce.cart import cart_eta, cart_fingerprint, cart_lines, get_cart
 from app.commerce.hours import ensure_can_order
-from app.commerce.schemas import OrderEventOut, OrderItemOut, OrderOut, PreviewOut
+from app.commerce.schemas import (ActiveOrderBrief, OrderEventOut, OrderItemOut, OrderOut, PreviewOut,
+                                  TrackOut)
 from app.config import settings
 from app.db.models import (Order, OrderConfirmation, OrderEvent, OrderItem, OrderStatus, Restaurant,
                            User)
@@ -191,10 +192,32 @@ def _order_out(db: Session, order: Order, now: datetime) -> OrderOut:
     )
 
 
-def track_order(db: Session, user: User, order_id: str, now: datetime) -> OrderOut:
+def track_order(db: Session, user: User, order_id: str | None, now: datetime) -> TrackOut:
+    """Track one order. Without an id, the user's most recent order ("where is my order?").
+
+    The answer also lists the user's other orders still on their way, so the agent
+    can ask which one is meant when there are several.
+    """
+    if order_id is None or not str(order_id).strip():
+        latest = db.scalar(select(Order.id).where(Order.user_id == user.id)
+                           .order_by(Order.placed_at.desc()).limit(1))
+        if latest is None:
+            raise AppError("ORDER_NOT_FOUND", "No orders yet for this user.")
+        order_id = str(latest)
     order = _get_order(db, user, order_id)
     advance(db, order, now)
-    return _order_out(db, order, now)
+
+    others = []
+    active = db.scalars(select(Order).where(
+        Order.user_id == user.id, Order.id != order.id,
+        Order.status.notin_([OrderStatus.DELIVERED, OrderStatus.CANCELLED]),
+    ).order_by(Order.placed_at.desc()).options(selectinload(Order.events)))
+    for o in active:
+        advance(db, o, now)
+        if o.status not in (OrderStatus.DELIVERED, OrderStatus.CANCELLED):
+            others.append(ActiveOrderBrief(order_id=o.id, restaurant_name=db.get(Restaurant, o.restaurant_id).name,
+                                           status=o.status, placed_at=o.placed_at))
+    return TrackOut(**_order_out(db, order, now).model_dump(), other_active_orders=others)
 
 
 def cancel_order(db: Session, user: User, order_id: str, now: datetime) -> OrderOut:

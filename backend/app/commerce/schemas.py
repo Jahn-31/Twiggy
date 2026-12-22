@@ -146,3 +146,16 @@ class OrderOut(BaseModel):
     estimated_delivery_at: datetime  # on the simulator's clock
     can_cancel: bool
     events: list[OrderEventOut]
+
+
+class ActiveOrderBrief(BaseModel):
+    order_id: uuid.UUID
+    restaurant_name: str
+    status: OrderStatus
+    placed_at: datetime
+
+
+class TrackOut(OrderOut):
+    # Other orders of this user still on their way, so the agent can ask which one
+    # the user means when several are active
+    other_active_orders: list[ActiveOrderBrief]

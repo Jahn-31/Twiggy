@@ -28,6 +28,10 @@ class Settings(BaseSettings):
     # so a 30-minute delivery completes in about 3 minutes. 1 = real time.
     sim_speed: float = 10.0
 
+    # Public hostname of the live site (e.g. twiggy.vercel.app). The MCP endpoint only
+    # accepts requests addressed to localhost or this host (DNS-rebinding protection).
+    public_host: str = ""
+
     # All opening-hours logic uses Indian time, never the server's clock zone
     timezone: str = "Asia/Kolkata"
 

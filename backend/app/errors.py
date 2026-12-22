@@ -12,6 +12,9 @@ from fastapi.responses import JSONResponse
 
 # code -> (HTTP status, default hint)
 CODES: dict[str, tuple[int, str]] = {
+    # auth (MCP endpoint)
+    "UNAUTHORIZED": (401, "Send 'Authorization: Bearer <token>'. Get a token from the profile page "
+                          "or POST /api/eval/token."),
     # not found
     "RESTAURANT_NOT_FOUND": (404, "Use search_restaurants to find a valid restaurant id."),
     "DISH_NOT_FOUND": (404, "Use get_menu to find a valid dish id."),

@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from app.auth.current_user import get_current_user
 from app.commerce import cart as cart_svc
 from app.commerce import catalog, orders
-from app.commerce.schemas import CartView, Menu, OrderOut, PreviewOut, SearchResult
+from app.commerce.schemas import CartView, Menu, OrderOut, PreviewOut, SearchResult, TrackOut
 from app.db.models import User
 from app.db.session import get_db
 
@@ -92,7 +92,12 @@ def list_orders(user: User = Depends(get_current_user), db: Session = Depends(ge
     return orders.list_orders(db, user, _now())
 
 
-@router.get("/orders/{order_id}", response_model=OrderOut)
+@router.get("/orders/latest", response_model=TrackOut)
+def track_latest_order(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    return orders.track_order(db, user, None, _now())
+
+
+@router.get("/orders/{order_id}", response_model=TrackOut)
 def track_order(order_id: str, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     return orders.track_order(db, user, order_id, _now())
 
