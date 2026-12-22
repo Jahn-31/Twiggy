@@ -3,6 +3,7 @@
 Every setting has one place to live. Secrets (DATABASE_URL, JWT_SECRET) never go in code.
 """
 
+import os
 from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -10,9 +11,14 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 REPO_ROOT = BACKEND_DIR.parent
 
+# Which env file to read, relative to backend/. Default .env (the Neon dev branch).
+# Run production migrations with ENV_FILE=.env.production; on Vercel no file exists
+# and every value comes from the project's environment variables.
+ENV_FILE = BACKEND_DIR / os.environ.get("ENV_FILE", ".env")
+
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=BACKEND_DIR / ".env", extra="ignore")
+    model_config = SettingsConfigDict(env_file=ENV_FILE, extra="ignore")
 
     # Postgres connection, SQLAlchemy format: postgresql+psycopg://user:pass@host/db?sslmode=require
     database_url: str = ""
@@ -31,6 +37,10 @@ class Settings(BaseSettings):
     # Public hostname of the live site (e.g. twiggy.vercel.app). The MCP endpoint only
     # accepts requests addressed to localhost or this host (DNS-rebinding protection).
     public_host: str = ""
+    # Set automatically by Vercel (hostnames without https://). Added to the MCP allowed
+    # hosts, so PUBLIC_HOST is only needed for a custom domain or another host.
+    vercel_project_production_url: str = ""
+    vercel_url: str = ""
 
     # All opening-hours logic uses Indian time, never the server's clock zone
     timezone: str = "Asia/Kolkata"

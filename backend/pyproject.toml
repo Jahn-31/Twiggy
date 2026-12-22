@@ -26,6 +26,10 @@ dev = [
 # This is an application, not a library: no wheel is built, code runs from ./app
 package = false
 
+[tool.vercel]
+# The ASGI app Vercel serves (also found automatically, stated here so nothing is guessed)
+entrypoint = "app.main:app"
+
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]

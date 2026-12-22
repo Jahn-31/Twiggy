@@ -30,13 +30,19 @@ from app.mcp_server.tools import current_user_id, mcp
 logging.getLogger("mcp.server.streamable_http_manager").setLevel(logging.WARNING)
 
 
+def _public_hosts() -> list[str]:
+    """PUBLIC_HOST plus the hostnames Vercel sets for this deployment, without duplicates."""
+    candidates = [settings.public_host, settings.vercel_project_production_url, settings.vercel_url]
+    return list(dict.fromkeys(h.strip().lower() for h in candidates if h and h.strip()))
+
+
 def _security() -> TransportSecuritySettings:
     """Accept requests addressed to localhost or the live site only (DNS-rebinding protection)."""
     hosts = ["127.0.0.1", "127.0.0.1:*", "localhost", "localhost:*", "[::1]", "[::1]:*"]
     origins = ["http://127.0.0.1:*", "http://localhost:*", "http://[::1]:*"]
-    if settings.public_host:
-        hosts += [settings.public_host, f"{settings.public_host}:*"]
-        origins += [f"https://{settings.public_host}"]
+    for host in _public_hosts():
+        hosts += [host, f"{host}:*"]
+        origins += [f"https://{host}"]
     return TransportSecuritySettings(allowed_hosts=hosts, allowed_origins=origins)
 
 

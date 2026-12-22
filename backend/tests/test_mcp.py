@@ -116,6 +116,26 @@ def test_unknown_host_is_refused(token_user):
     assert r.status_code == 421  # DNS-rebinding protection
 
 
+def test_vercel_hostname_is_allowed(token_user, monkeypatch):
+    from app.config import settings
+    monkeypatch.setattr(settings, "vercel_project_production_url", "twiggy-demo.vercel.app")
+    h, _ = token_user()
+    r = TestClient(app, base_url="https://twiggy-demo.vercel.app").post(
+        "/mcp", headers={**h, "Accept": "application/json, text/event-stream"},
+        json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
+    assert r.status_code == 200
+    assert len(r.json()["result"]["tools"]) == 10
+
+
+def test_public_hosts_are_deduplicated(monkeypatch):
+    from app.config import settings
+    from app.mcp_server.endpoint import _public_hosts
+    monkeypatch.setattr(settings, "public_host", "Twiggy.example.com")
+    monkeypatch.setattr(settings, "vercel_project_production_url", "twiggy.example.com")
+    monkeypatch.setattr(settings, "vercel_url", "twiggy-abc123.vercel.app")
+    assert _public_hosts() == ["twiggy.example.com", "twiggy-abc123.vercel.app"]
+
+
 def test_eval_token_works_as_mcp_bearer(api, db):
     from sqlalchemy import delete, select
     from app.auth.tokens import hash_token
