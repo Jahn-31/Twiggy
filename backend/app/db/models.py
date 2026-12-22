@@ -152,6 +152,8 @@ class User(Base):
     lng: Mapped[float] = mapped_column(Float)
     # Marks users made by /api/eval/token (for cleanup and stats). Behaviour is identical.
     is_eval_user: Mapped[bool] = mapped_column(Boolean, default=False)
+    # Eval users only: keyed hash of the caller's IP, for the per-IP rate limit. Never the raw IP.
+    created_ip_hash: Mapped[str | None] = mapped_column(String(64), index=True)
     created_at: Mapped[datetime] = _utcnow_default()
 
     __table_args__ = (
@@ -169,6 +171,10 @@ class ApiToken(Base):
     # SHA-256 of the token. A leaked database does not leak usable tokens.
     token_hash: Mapped[str] = mapped_column(String(64), unique=True)
     kind: Mapped[TokenKind] = mapped_column(_pg_enum(TokenKind, "token_kind"))
+    # Lets the user tell tokens apart in a list: an optional label ("Claude Desktop")
+    # and the token's last 4 characters. 4 of 43 random characters reveal nothing useful.
+    name: Mapped[str | None] = mapped_column(String(40))
+    hint: Mapped[str] = mapped_column(String(4), default="", server_default="")
     created_at: Mapped[datetime] = _utcnow_default()
     last_used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

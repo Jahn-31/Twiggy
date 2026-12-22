@@ -6,9 +6,9 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.auth.current_user import get_current_user
-from app.auth.locations import AREAS, CITIES, find_area
+from app.auth.locations import AREAS, CITIES, Area, find_area
 from app.auth.passwords import hash_password, verify_password
-from app.auth.schemas import AreaOut, CityOut, LoginIn, SignupIn, UserOut
+from app.auth.schemas import AreaOut, CityOut, LoginIn, ProfileUpdateIn, SignupIn, UserOut
 from app.auth.sessions import COOKIE_NAME, create_session_token
 from app.config import settings
 from app.db.models import User
@@ -33,6 +33,17 @@ def _set_session_cookie(response: Response, user: User) -> None:
     )
 
 
+def _resolve_area(city: str, area_name: str) -> Area:
+    """The Area for a city + area name, or a 422 that lists the valid choices."""
+    if city not in AREAS:
+        raise HTTPException(422, f"Unknown city. Choose one of: {', '.join(CITIES)}.")
+    area = find_area(city, area_name)
+    if area is None:
+        names = ", ".join(a.name for a in AREAS[city])
+        raise HTTPException(422, f"Unknown area for {city}. Choose one of: {names}.")
+    return area
+
+
 @router.get("/locations", response_model=list[CityOut])
 def list_locations():
     """Cities and areas for the signup and profile dropdowns."""
@@ -41,12 +52,7 @@ def list_locations():
 
 @router.post("/auth/signup", response_model=UserOut, status_code=status.HTTP_201_CREATED)
 def signup(body: SignupIn, response: Response, db: Session = Depends(get_db)):
-    if body.city not in AREAS:
-        raise HTTPException(422, f"Unknown city. Choose one of: {', '.join(CITIES)}.")
-    area = find_area(body.city, body.area)
-    if area is None:
-        names = ", ".join(a.name for a in AREAS[body.city])
-        raise HTTPException(422, f"Unknown area for {body.city}. Choose one of: {names}.")
+    area = _resolve_area(body.city, body.area)
 
     user = User(
         email=body.email,
@@ -89,4 +95,31 @@ def logout(response: Response):
 
 @router.get("/me", response_model=UserOut)
 def me(user: User = Depends(get_current_user)):
+    return user
+
+
+@router.patch("/me", response_model=UserOut)
+def update_profile(body: ProfileUpdateIn, user: User = Depends(get_current_user),
+                   db: Session = Depends(get_db)):
+    """Change profile fields. Works with the browser session or an MCP token, so the
+    agent can save a preference ("remember I'm allergic to peanuts").
+
+    Changing diet or allergens with items already in the cart is safe: the guardrails
+    check the cart again at preview and at place-order time, not only when adding.
+    """
+    sent = body.model_fields_set
+    if "city" in sent:
+        area = _resolve_area(body.city, body.area)
+        user.city, user.area, user.lat, user.lng = body.city, area.name, area.lat, area.lng
+    if "name" in sent:
+        user.name = body.name.strip()
+    if "diet" in sent:
+        user.diet = body.diet
+    if "allergens" in sent:
+        user.allergens = body.allergens
+    if "default_budget" in sent:
+        user.default_budget = body.default_budget
+    if "address_text" in sent:
+        user.address_text = body.address_text.strip()
+    db.commit()
     return user

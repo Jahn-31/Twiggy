@@ -77,3 +77,18 @@ def get_current_user(request: Request, db: Session = Depends(get_db)) -> User:
         return user
 
     raise _unauthorized("Not signed in.")
+
+
+def get_session_user(request: Request, db: Session = Depends(get_db)) -> User:
+    """Like get_current_user, but only a browser session counts.
+
+    Used for managing API tokens. If a leaked MCP token could create tokens it
+    would give the thief permanent access, and if it could revoke them it could
+    lock the real user out. So token management needs the logged-in browser.
+    """
+    if request.headers.get("authorization"):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="API tokens can only be managed from a signed-in browser session.",
+        )
+    return get_current_user(request, db)
