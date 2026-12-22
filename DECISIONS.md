@@ -114,7 +114,7 @@ Each design decision: what we chose, what else we considered, and why. Newest la
 - **Cleanup:** each eval-token request deletes up to 100 eval users older than 7 days; their tokens, carts and orders go with them by cascade. This needs no cron job or background worker, so it works on any host. A daily scheduled job was the alternative, but it ties cleanup to one hosting platform.
 
 ## D-013: Hosting: Vercel, frontend and API on one domain
-- **Status:** decided, not deployed yet.
+- **Status:** decided; deploy configured, steps in `DEPLOY.md`.
 - **Chose:** Vercel. The FastAPI app runs as a Python function in the Singapore region, next to the database, and the frontend is served from the same domain. The live site uses Neon's `production` branch through its pooled endpoint.
 - **Alternatives considered:**
   - *Render free tier.* A normal always-on server, but it sleeps after 15 idle minutes and takes about a minute to wake, which could time out the graders' first request unless pinged constantly.
@@ -122,6 +122,16 @@ Each design decision: what we chose, what else we considered, and why. Newest la
   - *Hugging Face Spaces.* Free Docker hosting, but it sleeps on inactivity and is built for ML demos.
 - **Why:** Vercel doesn't sleep, so there's no long cold start for the hidden tests. One domain makes the httpOnly session cookie simple (D-007). Its limits (no background workers, 300-second functions) were designed around already: the order simulator is computed from timestamps, and the MCP server is stateless.
 - **Fallback:** if the frontend and FastAPI can't share one Vercel project, use two projects joined by a rewrite so the domain stays the same. If an MCP blocker appears on Vercel, use Render with a keep-alive ping.
+- **How it is set up:**
+  - *One Vercel project with Root Directory `backend`.* FastAPI is the entrypoint (`[tool.vercel] entrypoint = "app.main:app"`, stated even though Vercel would find `app/main.py` itself). The frontend will be served by the same app, so the domain stays one. Vercel's multi-service projects were avoided because they are still in beta.
+  - *Region `sin1` (Singapore)* in `vercel.json`, the same region as the Neon database, so each query is a short round trip. The Hobby plan allows one region.
+  - *Python 3.12 from `.python-version`*, dependencies from `pyproject.toml` and `uv.lock`, the same versions the tests run on.
+  - *Database connections.* The live site uses the pooled endpoint: many short-lived function instances would otherwise exhaust Neon's connection limit. Each instance keeps a small pool (2, up to 5) and recycles connections every 5 minutes. Server-side prepared statements are turned off (`prepare_threshold=None`) because the pooler runs in transaction mode and can't keep them between transactions.
+  - *Migrations and the seed run from a laptop, not on deploy.* `ENV_FILE=.env.production` points the same commands at the production branch's direct endpoint. A schema change is then a deliberate step that is checked before code that needs it goes live, and a failed migration can't take the site down halfway through a build.
+  - *Allowed MCP hosts are automatic.* Vercel sets `VERCEL_PROJECT_PRODUCTION_URL` and `VERCEL_URL`, and both are added to the DNS-rebinding allowlist (D-018). `PUBLIC_HOST` is needed only for a custom domain.
+  - *Push to `main` deploys.* So the full test suite runs before every push. A bad deploy is undone with Vercel's Instant Rollback.
+  - *A first request after idle time takes 1 to 3 seconds* while an instance starts. That is acceptable and no keep-alive ping is used.
+  - *`scripts/smoke_live.py <URL>`* checks a deployment end to end, the way a grader would: health, eval token, MCP without a token (401), the tool list, then search, menu, an unsafe dish refused, add, preview, a fake confirmation id refused, place, the same id refused again, track and cancel.
 
 ## D-014: Profile updates and API token management
 - **Profile:** `PATCH /api/me` changes only the fields sent. Null clears the budget, `[]` clears allergens. City and area must be sent together, so coordinates always match the city. Unknown keys are rejected, so a typo fails loudly instead of doing nothing. A full `PUT` was the alternative, but one forgotten field would wipe a value. Changing diet with items already in the cart is safe because the guardrails check again at preview and at place-order time.
