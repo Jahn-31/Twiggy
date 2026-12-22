@@ -146,6 +146,8 @@ class User(Base):
     default_budget: Mapped[int | None] = mapped_column(Integer)  # rupees, soft limit
     address_text: Mapped[str] = mapped_column(Text, default="")
     city: Mapped[str] = mapped_column(Text)
+    # Neighbourhood picked from a fixed list (app/auth/locations.py); null = city centre
+    area: Mapped[str | None] = mapped_column(Text)
     lat: Mapped[float] = mapped_column(Float)  # needed for the ETA travel time
     lng: Mapped[float] = mapped_column(Float)
     # Marks users made by /api/eval/token (for cleanup and stats). Behaviour is identical.
