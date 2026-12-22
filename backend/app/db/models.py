@@ -25,6 +25,7 @@ from sqlalchemy import (
     Numeric,
     SmallInteger,
     String,
+    UniqueConstraint,
     Text,
     Time,
     Uuid,
@@ -222,7 +223,8 @@ class OrderConfirmation(Base):
     # Fingerprint of the cart at preview time: if the cart changes, this id is no longer valid
     cart_hash: Mapped[str] = mapped_column(String(64))
     total: Mapped[int] = mapped_column(Integer)
-    requires_extra_confirmation: Mapped[bool] = mapped_column(Boolean, default=False)  # total > 2000
+    # Total above ₹2,000 or over the user's budget: place_order also needs confirmed_total
+    requires_extra_confirmation: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = _utcnow_default()
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # single use
@@ -247,6 +249,8 @@ class Order(Base):
     delivery_lat: Mapped[float] = mapped_column(Float)
     delivery_lng: Mapped[float] = mapped_column(Float)
     eta_minutes: Mapped[int] = mapped_column(SmallInteger)
+    # Slowest dish's cooking time; the simulator sends the order out when cooking is done
+    prep_minutes: Mapped[int] = mapped_column(SmallInteger)
     placed_at: Mapped[datetime] = _utcnow_default()
     cancelled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
@@ -283,3 +287,6 @@ class OrderEvent(Base):
     at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
     order: Mapped[Order] = relationship(back_populates="events")
+
+    # Each status happens once per order, even if two track_order calls race
+    __table_args__ = (UniqueConstraint("order_id", "status", name="one_event_per_status"),)

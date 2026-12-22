@@ -18,6 +18,8 @@ requires_db = pytest.mark.skipif(not settings.database_url, reason="DATABASE_URL
 def _test_settings(monkeypatch):
     monkeypatch.setattr(settings, "jwt_secret", "test-secret-" + "x" * 40)
     monkeypatch.setattr(settings, "cookie_secure", False)  # the test client talks plain http
+    monkeypatch.setattr(settings, "enforce_hours", False)  # D-001 default, whatever .env says
+    monkeypatch.setattr(settings, "sim_speed", 10.0)
 
 
 @pytest.fixture
@@ -83,3 +85,29 @@ def make_user(db):
         if user is not None:
             db.delete(user)
     db.commit()
+
+
+KORAMANGALA = (12.9350, 77.6240)  # Bengaluru; R001 (South Indian) delivers here
+
+
+@pytest.fixture
+def token_user(make_user, db):
+    """Factory: token_user(diet="veg", allergens=[...]) -> (auth headers, User).
+
+    A Bengaluru user with an MCP token. Deleted at teardown with everything they
+    own (tokens, cart, confirmations, orders) by cascade.
+    """
+    from app.auth.tokens import new_api_token
+    from app.db.models import ApiToken, TokenKind
+
+    def _make(**overrides):
+        fields = dict(lat=KORAMANGALA[0], lng=KORAMANGALA[1], area="Koramangala",
+                      address_text="Flat 12, 3rd Cross", is_eval_user=False)
+        fields.update(overrides)
+        user = make_user(**fields)
+        plain, token_hash = new_api_token()
+        db.add(ApiToken(user_id=user.id, token_hash=token_hash, kind=TokenKind.MCP, hint=plain[-4:]))
+        db.commit()
+        return {"Authorization": f"Bearer {plain}"}, user
+
+    return _make

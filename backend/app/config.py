@@ -24,6 +24,10 @@ class Settings(BaseSettings):
     # unless this is switched on. Keep it OFF on the live site (graders test at any hour).
     enforce_hours: bool = False
 
+    # Order simulator: cooking and travel run this many times faster than the real ETA,
+    # so a 30-minute delivery completes in about 3 minutes. 1 = real time.
+    sim_speed: float = 10.0
+
     # All opening-hours logic uses Indian time, never the server's clock zone
     timezone: str = "Asia/Kolkata"
 
