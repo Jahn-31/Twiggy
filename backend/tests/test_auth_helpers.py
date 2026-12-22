@@ -10,11 +10,6 @@ from app.auth import passwords, sessions, tokens
 from app.config import settings
 
 
-@pytest.fixture(autouse=True)
-def jwt_secret(monkeypatch):
-    monkeypatch.setattr(settings, "jwt_secret", "test-secret-" + "x" * 40)
-
-
 # ---- passwords ----
 
 def test_password_is_not_stored_in_plain_text():

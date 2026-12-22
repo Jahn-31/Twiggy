@@ -4,6 +4,7 @@ The engine is created lazily so code that never touches the database
 (dataset validation, unit tests) runs without DATABASE_URL.
 """
 
+from collections.abc import Iterator
 from functools import lru_cache
 
 from sqlalchemy import Engine, create_engine
@@ -22,3 +23,12 @@ def get_engine() -> Engine:
 
 def get_session() -> Session:
     return sessionmaker(bind=get_engine(), expire_on_commit=False)()
+
+
+def get_db() -> Iterator[Session]:
+    """FastAPI dependency: one session per request, always closed afterwards."""
+    session = get_session()
+    try:
+        yield session
+    finally:
+        session.close()
