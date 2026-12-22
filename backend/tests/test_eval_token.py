@@ -74,6 +74,12 @@ def test_budget_and_allergens_are_optional_and_extra_keys_ignored(eval_api, db):
     assert user.city == "Delhi" and user.allergens == [] and user.default_budget is None
 
 
+def test_nuts_means_peanut_and_tree_nut(eval_api, db):
+    r = eval_api({"diet": "veg", "allergens": ["nuts"], "city": "Pune"})
+    assert r.status_code == 200
+    assert _user_for(db, r.json()["token"])[0].allergens == ["peanut", "tree_nut"]
+
+
 def test_allergens_as_comma_string(eval_api, db):
     r = eval_api({"diet": "eggetarian", "allergens": "soy, shellfish", "city": "Mumbai"})
     assert r.status_code == 200

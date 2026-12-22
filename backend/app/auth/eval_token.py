@@ -44,7 +44,10 @@ ALLERGEN_ALIASES = {
     "gluten": "gluten", "wheat": "gluten",
     "soy": "soy", "soya": "soy", "soybean": "soy", "soybeans": "soy",
     "peanut": "peanut", "peanuts": "peanut", "groundnut": "peanut", "groundnuts": "peanut",
-    "treenut": "tree_nut", "treenuts": "tree_nut", "nuts": "tree_nut", "nut": "tree_nut",
+    "treenut": "tree_nut", "treenuts": "tree_nut",
+    # "nuts" is ambiguous and there is no one to ask in an API call, so it means
+    # both. Hiding a few extra dishes is harmless; missing a peanut allergy is not.
+    "nuts": ("peanut", "tree_nut"), "nut": ("peanut", "tree_nut"),
     "egg": "egg", "eggs": "egg",
     "shellfish": "shellfish", "prawn": "shellfish", "prawns": "shellfish",
     "shrimp": "shellfish", "crab": "shellfish", "lobster": "shellfish",
@@ -96,7 +99,7 @@ class EvalTokenIn(BaseModel):
             allergen = ALLERGEN_ALIASES.get(_key(item))
             if allergen is None:
                 raise ValueError(f"Unknown allergen '{item.strip()}'. Allowed: {', '.join(ALLERGENS)}.")
-            out.add(allergen)
+            out.update((allergen,) if isinstance(allergen, str) else allergen)
         return sorted(out)
 
     @field_validator("city")
