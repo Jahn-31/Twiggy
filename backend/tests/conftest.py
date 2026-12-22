@@ -15,8 +15,37 @@ requires_db = pytest.mark.skipif(not settings.database_url, reason="DATABASE_URL
 
 
 @pytest.fixture(autouse=True)
-def _test_jwt_secret(monkeypatch):
+def _test_settings(monkeypatch):
     monkeypatch.setattr(settings, "jwt_secret", "test-secret-" + "x" * 40)
+    monkeypatch.setattr(settings, "cookie_secure", False)  # the test client talks plain http
+
+
+@pytest.fixture
+def api():
+    """A client for the real app. Fresh cookie jar per test."""
+    from fastapi.testclient import TestClient
+    from app.main import app
+    return TestClient(app)
+
+
+@pytest.fixture
+def new_email(db):
+    """Factory for unique test emails; any user signed up with one is deleted at teardown."""
+    from sqlalchemy import delete
+    from app.db.models import User
+    made = []
+
+    def _make() -> str:
+        email = f"test-{uuid.uuid4().hex[:12]}@example.test"
+        made.append(email)
+        return email
+
+    yield _make
+
+    db.rollback()
+    if made:
+        db.execute(delete(User).where(User.email.in_(made)))
+        db.commit()
 
 
 @pytest.fixture

@@ -31,6 +31,8 @@ class Settings(BaseSettings):
     # Generate one with: python -c "import secrets; print(secrets.token_urlsafe(48))"
     jwt_secret: str = ""
     session_ttl_hours: int = 24 * 7
+    # Session cookie is sent only over HTTPS. Set false only for local http://localhost testing.
+    cookie_secure: bool = True
 
 
 settings = Settings()
