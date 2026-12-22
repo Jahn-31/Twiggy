@@ -19,5 +19,5 @@ app.add_exception_handler(AppError, app_error_handler)
 
 @app.get("/health")
 def health() -> dict:
-    # enforce_hours is shown here so it can be checked on the live site before submitting
-    return {"status": "ok", "enforce_hours": settings.enforce_hours}
+    # Shown so the live site's settings can be checked at a glance (D-001, D-017)
+    return {"status": "ok", "enforce_hours": settings.enforce_hours, "sim_speed": settings.sim_speed}
