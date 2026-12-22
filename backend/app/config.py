@@ -27,5 +27,10 @@ class Settings(BaseSettings):
     # All opening-hours logic uses Indian time, never the server's clock zone
     timezone: str = "Asia/Kolkata"
 
+    # Signs login-session JWTs. Long random value, set per environment, never committed.
+    # Generate one with: python -c "import secrets; print(secrets.token_urlsafe(48))"
+    jwt_secret: str = ""
+    session_ttl_hours: int = 24 * 7
+
 
 settings = Settings()
