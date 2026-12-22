@@ -1,6 +1,6 @@
 """Sign up, log in, log out, and who-am-I for the Genie web app."""
 
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -13,6 +13,8 @@ from app.auth.sessions import COOKIE_NAME, create_session_token
 from app.config import settings
 from app.db.models import User
 from app.db.session import get_db
+from app.errors import AppError
+from app.guardrails.rules import loosening_changes
 
 router = APIRouter(prefix="/api", tags=["auth"])
 
@@ -99,15 +101,25 @@ def me(user: User = Depends(get_current_user)):
 
 
 @router.patch("/me", response_model=UserOut)
-def update_profile(body: ProfileUpdateIn, user: User = Depends(get_current_user),
+def update_profile(body: ProfileUpdateIn, request: Request, user: User = Depends(get_current_user),
                    db: Session = Depends(get_db)):
     """Change profile fields. Works with the browser session or an MCP token, so the
     agent can save a preference ("remember I'm allergic to peanuts").
 
     Changing diet or allergens with items already in the cart is safe: the guardrails
     check the cart again at preview and at place-order time, not only when adding.
+
+    With an API token the safety rules can only be tightened (add an allergen, stricter
+    diet). Loosening them needs the browser session, so a prompt injection or a
+    misunderstood message can't switch safety off through the agent.
     """
     sent = body.model_fields_set
+    if request.headers.get("authorization"):
+        loosening = loosening_changes(user, body.diet if "diet" in sent else None,
+                                      body.allergens if "allergens" in sent else None)
+        if loosening:
+            raise AppError("SAFETY_CHANGE_NEEDS_BROWSER",
+                           f"Can't {' and '.join(loosening)} with an API token.")
     if "city" in sent:
         area = _resolve_area(body.city, body.area)
         user.city, user.area, user.lat, user.lng = body.city, area.name, area.lat, area.lng

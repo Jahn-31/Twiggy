@@ -21,7 +21,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
-from app.auth.locations import CITIES, CITY_CENTRES
+from app.auth.locations import CITIES, CITY_CENTRES, normalise_city, normalise_key
 from app.auth.tokens import new_api_token
 from app.config import settings
 from app.db.models import ApiToken, Diet, TokenKind, User
@@ -52,9 +52,6 @@ ALLERGEN_ALIASES = {
     "shellfish": "shellfish", "prawn": "shellfish", "prawns": "shellfish",
     "shrimp": "shellfish", "crab": "shellfish", "lobster": "shellfish",
 }
-CITY_ALIASES = {c.lower(): c for c in CITIES} | {
-    "bangalore": "Bengaluru", "bombay": "Mumbai", "newdelhi": "Delhi", "madras": "Chennai",
-}
 
 # Abuse limits. The endpoint must be public (graders have no secret).
 # Counted in the database, because on serverless hosting each request may run
@@ -64,10 +61,6 @@ GLOBAL_LIMIT = 1000        # per hour, all callers together
 RATE_WINDOW = timedelta(hours=1)
 EVAL_USER_TTL = timedelta(days=7)
 CLEANUP_BATCH = 100
-
-
-def _key(value: str) -> str:
-    return "".join(ch for ch in value.lower() if ch not in " -_")
 
 
 class EvalTokenIn(BaseModel):
@@ -81,7 +74,7 @@ class EvalTokenIn(BaseModel):
     @field_validator("diet")
     @classmethod
     def _diet(cls, v: str) -> str:
-        diet = DIET_ALIASES.get(_key(v))
+        diet = DIET_ALIASES.get(normalise_key(v))
         if diet is None:
             raise ValueError(f"Unknown diet '{v}'. Allowed: {', '.join(DIETS)}.")
         return diet
@@ -96,7 +89,7 @@ class EvalTokenIn(BaseModel):
         for item in items:
             if not item.strip():
                 continue
-            allergen = ALLERGEN_ALIASES.get(_key(item))
+            allergen = ALLERGEN_ALIASES.get(normalise_key(item))
             if allergen is None:
                 raise ValueError(f"Unknown allergen '{item.strip()}'. Allowed: {', '.join(ALLERGENS)}.")
             out.update((allergen,) if isinstance(allergen, str) else allergen)
@@ -105,7 +98,7 @@ class EvalTokenIn(BaseModel):
     @field_validator("city")
     @classmethod
     def _city(cls, v: str) -> str:
-        city = CITY_ALIASES.get(_key(v))
+        city = normalise_city(v)
         if city is None:
             raise ValueError(f"Unknown city '{v}'. Allowed: {', '.join(CITIES)}.")
         return city

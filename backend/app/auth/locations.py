@@ -84,3 +84,18 @@ def find_area(city: str, area_name: str) -> Area | None:
         if area.name.lower() == area_name.strip().lower():
             return area
     return None
+
+
+# Known alternate names. Keys are lower-case with spaces, hyphens and underscores removed.
+CITY_ALIASES: dict[str, str] = {c.lower(): c for c in AREAS} | {
+    "bangalore": "Bengaluru", "bombay": "Mumbai", "newdelhi": "Delhi", "madras": "Chennai",
+}
+
+
+def normalise_key(value: str) -> str:
+    return "".join(ch for ch in value.lower() if ch not in " -_")
+
+
+def normalise_city(value: str) -> str | None:
+    """'bangalore ' -> 'Bengaluru'. None if the city isn't supported."""
+    return CITY_ALIASES.get(normalise_key(value))

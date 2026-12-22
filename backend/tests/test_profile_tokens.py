@@ -62,8 +62,10 @@ def test_patch_null_budget_and_empty_allergens_clear_them(signed_in):
 def test_patch_works_with_bearer_token(signed_in, api):
     token = _new_token(signed_in)["token"]
     api.cookies.clear()
-    r = api.patch("/api/me", json={"allergens": ["dairy"]}, headers={"Authorization": f"Bearer {token}"})
-    assert r.status_code == 200 and r.json()["allergens"] == ["dairy"]
+    # Adding an allergen tightens the rules, so a token may do it (loosening is tested in test_cart_orders)
+    r = api.patch("/api/me", json={"allergens": ["peanut", "dairy"]},
+                  headers={"Authorization": f"Bearer {token}"})
+    assert r.status_code == 200 and r.json()["allergens"] == ["dairy", "peanut"]
 
 
 def test_patch_needs_auth(api):
