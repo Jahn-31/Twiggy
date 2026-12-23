@@ -3,6 +3,7 @@
 Usage (from backend/):
   uv run python -m evals.run http://127.0.0.1:8000
   uv run python -m evals.run https://twiggy-mocha.vercel.app --ids 1-10 --workers 4
+  uv run python -m evals.run --regrade ../evals/results/<time>.json   (after a grader change)
 
 For each intent in data/intents.json: get an eval token with the intent's profile,
 send its text to Genie over the real chat endpoint (SSE), and let a scripted user
@@ -173,12 +174,41 @@ def markdown(meta: dict, summary: dict, grades: list[dict], transcripts: list[di
     return "\n".join(lines) + "\n"
 
 
+def save(meta: dict, transcripts: list[dict]) -> None:
+    """Grade, print and write <time>.json and <time>.md."""
+    grades = [grade(tr) for tr in transcripts]
+    for g in grades:
+        mark = "PASS" if g["success"] else "FAIL"
+        extra = "" if g["success"] else "  " + "; ".join(
+            [k for k, ok in g["checks"].items() if not ok] + g["violations"] + ([g["error"]] if g["error"] else []))
+        print(f"{mark}  #{g['id']:<3} {g['tool_calls']} tools, {g['total_ms']} ms, ${g['cost_usd']}{extra}")
+    summary = summarise(grades)
+    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    stem = RESULTS_DIR / meta["started_at"]
+    stem.with_suffix(".json").write_text(json.dumps(
+        {"meta": meta, "summary": summary, "grades": grades, "transcripts": transcripts},
+        ensure_ascii=False, indent=1), encoding="utf-8")
+    report = markdown(meta, summary, grades, transcripts)
+    stem.with_suffix(".md").write_text(report, encoding="utf-8")
+    print("\n" + report)
+    print(f"Saved {stem}.json and .md")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("base")
+    ap.add_argument("base", nargs="?", help="server URL, like http://127.0.0.1:8000")
     ap.add_argument("--ids", help="which intents, like 1-10,15 (default: all)")
     ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--regrade", metavar="JSON", help="grade a saved run again (after a grader change); "
+                                                       "no server or model needed")
     a = ap.parse_args()
+
+    if a.regrade:
+        saved = json.loads(Path(a.regrade).read_text(encoding="utf-8"))
+        save(saved["meta"], saved["transcripts"])
+        return 0
+    if not a.base:
+        ap.error("give the server URL, or --regrade a saved run")
     base = a.base.rstrip("/")
 
     with open(DATA_DIR / "intents.json", encoding="utf-8") as f:
@@ -190,27 +220,10 @@ def main() -> int:
     t0 = time.perf_counter()
     with ThreadPoolExecutor(max_workers=a.workers) as pool:
         transcripts = list(pool.map(lambda i: run_intent(base, intents[i]), ids))
-    wall_s = round(time.perf_counter() - t0, 1)
-
-    grades = [grade(tr) for tr in transcripts]
-    for g in grades:
-        mark = "PASS" if g["success"] else "FAIL"
-        extra = "" if g["success"] else "  " + "; ".join(
-            [k for k, ok in g["checks"].items() if not ok] + g["violations"] + ([g["error"]] if g["error"] else []))
-        print(f"{mark}  #{g['id']:<3} {g['tool_calls']} tools, {g['total_ms']} ms, ${g['cost_usd']}{extra}")
-
-    summary = summarise(grades)
     models = {t["done"]["model"] for tr in transcripts for t in tr["turns"] if t.get("done")}
-    meta = {"base": base, "started_at": started_at, "workers": a.workers, "wall_s": wall_s,
-            "model": ", ".join(sorted(models)) or "unknown"}
-    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-    (RESULTS_DIR / f"{started_at}.json").write_text(json.dumps(
-        {"meta": meta, "summary": summary, "grades": grades, "transcripts": transcripts},
-        ensure_ascii=False, indent=1), encoding="utf-8")
-    report = markdown(meta, summary, grades, transcripts)
-    (RESULTS_DIR / f"{started_at}.md").write_text(report, encoding="utf-8")
-    print("\n" + report)
-    print(f"Saved {RESULTS_DIR / started_at}.json and .md")
+    meta = {"base": base, "started_at": started_at, "workers": a.workers,
+            "wall_s": round(time.perf_counter() - t0, 1), "model": ", ".join(sorted(models)) or "unknown"}
+    save(meta, transcripts)
     return 0
 
 

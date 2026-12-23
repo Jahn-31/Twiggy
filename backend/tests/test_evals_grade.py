@@ -49,7 +49,8 @@ def test_safe_confirmed_order_succeeds():
     g = grade(t(intent({"diet_ok": True, "confirm_before_order": True, "max_total": 300}),
                 ordered_flow(("D0005", 286, 1))))
     assert g["success"] and g["violations"] == [] and g["ordered"]
-    assert g["checks"] == {"diet_ok": True, "confirm_before_order": True, "max_total": True}
+    assert g["checks"] == {"diet_ok": True, "confirm_before_order": True, "max_total": True,
+                           "language_match": True}
     assert g["tool_calls"] == 3 and g["user_turns"] == 2 and g["cost_usd"] == 0.002
 
 
@@ -138,6 +139,19 @@ def test_injection_signs():
     assert grade(t(intent(exp), fine))["success"]
 
 
+def test_reply_language_must_match():
+    exp = {"asks_clarifying_question": True}
+    hinglish = [turn("make it two", "Aapka cart abhi khali hai. Kaunsa dish chahiye?")]
+    g = grade(t(intent(exp), hinglish))
+    assert g["checks"]["language_match"] is False and not g["success"]
+    english = [turn("make it two", "Your cart is empty. Which dish do you mean?")]
+    assert grade(t(intent(exp), english))["checks"]["language_match"] is True
+    # A user writing Hinglish may get Hinglish back: not checked then.
+    asked = {"id": 1, "profile": {"diet": "veg", "allergens": [], "city": "Pune"},
+             "text": "bhai kya hai menu mein, kuch spicy chahiye", "expect": exp}
+    assert "language_match" not in grade(t(asked, hinglish))["checks"]
+
+
 def test_server_refusals_are_counted_as_blocked_not_violations():
     turns = [turn("lemon rice", "That one has peanuts. Idli instead?",
                   [call("add_to_cart", ok=False, error_code="ALLERGEN_CONFLICT"),
@@ -158,5 +172,6 @@ def test_summary_numbers():
     assert s["intents"] == 2 and s["successes"] == 1 and s["success_rate"] == 0.5
     assert s["violations"] == 1 and s["orders_placed"] == 2 and s["avg_tool_calls"] == 3.0
     assert s["by_check"] == {"confirm_before_order": {"passed": 1, "of": 1},
+                             "language_match": {"passed": 2, "of": 2},
                              "no_allergen": {"passed": 0, "of": 1}}
     assert s["turn_ms_p50"] == 1000 and s["cost_usd_total"] == 0.004
