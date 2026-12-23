@@ -1,4 +1,4 @@
-"""The 10 database tables.
+"""The 12 database tables.
 
 Design rules (see DECISIONS.md):
 - Dataset ids are kept as-is ("R001", "D0001"): the graders' tests call tools with them.
@@ -21,7 +21,9 @@ from sqlalchemy import (
     Enum,
     Float,
     ForeignKey,
+    Index,
     Integer,
+    JSON,
     Numeric,
     SmallInteger,
     String,
@@ -290,3 +292,52 @@ class OrderEvent(Base):
 
     # Each status happens once per order, even if two track_order calls race
     __table_args__ = (UniqueConstraint("order_id", "status", name="one_event_per_status"),)
+
+
+# ---------- 11-12. conversations + chat_messages (Genie agent, D-019) ----------
+
+class Conversation(Base):
+    __tablename__ = "conversations"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    created_at: Mapped[datetime] = _utcnow_default()
+    updated_at: Mapped[datetime] = _utcnow_default()
+
+    messages: Mapped[list["ChatMessage"]] = relationship(
+        back_populates="conversation", cascade="all, delete-orphan", order_by="ChatMessage.id"
+    )
+
+
+class ChatMessage(Base):
+    """One entry of the conversation exactly as the model API sees it, kept server-side.
+
+    The history is never taken from the client: the yes-check before place_order reads
+    it, so a client must not be able to write a fake preview or a fake "yes" into it.
+    """
+    __tablename__ = "chat_messages"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)  # order of the chat
+    conversation_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("conversations.id", ondelete="CASCADE"), index=True)
+    role: Mapped[str] = mapped_column(String(16))      # user | assistant
+    # text: what the user typed; tool_results: answers to the model's tool calls; reply: model output
+    kind: Mapped[str] = mapped_column(String(16))
+    content: Mapped[list] = mapped_column(JSON)       # content blocks, replayed unchanged
+    # Model replies only: cost and speed of that one call, for the eval report
+    model: Mapped[str | None] = mapped_column(String(64))
+    input_tokens: Mapped[int | None] = mapped_column(Integer)
+    output_tokens: Mapped[int | None] = mapped_column(Integer)
+    cache_read_tokens: Mapped[int | None] = mapped_column(Integer)
+    cache_write_tokens: Mapped[int | None] = mapped_column(Integer)
+    ms: Mapped[int | None] = mapped_column(Integer)
+    created_at: Mapped[datetime] = _utcnow_default()
+
+    conversation: Mapped[Conversation] = relationship(back_populates="messages")
+
+    __table_args__ = (
+        CheckConstraint("role IN ('user', 'assistant')", name="chat_role_valid"),
+        CheckConstraint("kind IN ('text', 'tool_results', 'reply')", name="chat_kind_valid"),
+        # The spend guard counts typed user messages per hour and per day
+        Index("ix_chat_messages_text_created_at", "created_at", postgresql_where="kind = 'text'"),
+    )

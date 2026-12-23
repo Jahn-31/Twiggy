@@ -24,10 +24,11 @@ def test_veg_type_values_match_dataset():
     assert {v.value for v in models.VegType} == {"veg", "egg", "nonveg"}
 
 
-def test_all_ten_tables_exist():
+def test_all_twelve_tables_exist():
     assert set(Base.metadata.tables) == {
         "restaurants", "dishes", "users", "api_tokens", "carts", "cart_items",
         "order_confirmations", "orders", "order_items", "order_events",
+        "conversations", "chat_messages",
     }
 
 
