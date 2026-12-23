@@ -114,7 +114,7 @@ Each design decision: what we chose, what else we considered, and why. Newest la
 - **Cleanup:** each eval-token request deletes up to 100 eval users older than 7 days; their tokens, carts and orders go with them by cascade. This needs no cron job or background worker, so it works on any host. A daily scheduled job was the alternative, but it ties cleanup to one hosting platform.
 
 ## D-013: Hosting: Vercel, frontend and API on one domain
-- **Status:** decided; deploy configured, steps in `DEPLOY.md`.
+- **Status:** deployed at https://twiggy-mocha.vercel.app (MCP endpoint `/mcp`); steps in `DEPLOY.md`.
 - **Chose:** Vercel. The FastAPI app runs as a Python function in the Singapore region, next to the database, and the frontend is served from the same domain. The live site uses Neon's `production` branch through its pooled endpoint.
 - **Alternatives considered:**
   - *Render free tier.* A normal always-on server, but it sleeps after 15 idle minutes and takes about a minute to wake, which could time out the graders' first request unless pinged constantly.

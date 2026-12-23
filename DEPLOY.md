@@ -1,5 +1,8 @@
 # Deploying Twiggy
 
+Live: **https://twiggy-mocha.vercel.app** (MCP: `https://twiggy-mocha.vercel.app/mcp`,
+API docs: `/docs`, health: `/health`).
+
 The backend (API and MCP server) runs on Vercel as one Python function in Singapore (`sin1`).
 The database is Neon Postgres, also in Singapore. Why it is set up this way: `DECISIONS.md` D-013.
 
@@ -68,7 +71,7 @@ of the bundle) and `[tool.vercel]` in `backend/pyproject.toml` (the entrypoint).
 
 ```powershell
 cd backend
-uv run python -m scripts.smoke_live https://YOUR-PROJECT.vercel.app
+uv run python -m scripts.smoke_live https://twiggy-mocha.vercel.app
 ```
 
 It prints one line per check with its latency and exits 1 at the first failure. It places one
@@ -77,10 +80,10 @@ automatically after 7 days.
 
 ## 5. Connect an MCP client
 
-Endpoint: `https://YOUR-PROJECT.vercel.app/mcp` (Streamable HTTP). Get a token:
+Endpoint: `https://twiggy-mocha.vercel.app/mcp` (Streamable HTTP). Get a token:
 
 ```bash
-curl -X POST https://YOUR-PROJECT.vercel.app/api/eval/token \
+curl -X POST https://twiggy-mocha.vercel.app/api/eval/token \
   -H "Content-Type: application/json" \
   -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":800}'
 ```
