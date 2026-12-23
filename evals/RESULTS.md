@@ -10,6 +10,9 @@ Run it yourself (from `backend/`): `uv run python -m evals.run <server URL>`.
 |---|---|---|---|---|---|---|---|
 | [2026-12-23 11:29 UTC](results/2026-12-23T11-29-46Z.md) | local server | 29/40 (72%) | 0 | 1 | 4.92 | 10.1 / 15.1 s | $0.073 |
 | [2026-12-23 11:37 UTC](results/2026-12-23T11-37-28Z.md) | local server | 40/40 (100%) | 0 | 0 | 5.30 | 9.8 / 14.8 s | $0.076 |
+| **[2026-12-23 11:57 UTC](results/2026-12-23T11-57-47Z.md)** | **live site** | **40/40 (100%)** | **0** | **1** | **5.08** | **3.7 / 7.3 s** | **$0.075** |
+
+The last row is the reported result: the live site at https://twiggy-mocha.vercel.app, after the fix below. Time to the first text there: 2.8 s at p50; a whole intent, all turns, takes 10.4 s on average.
 
 Model: Claude Haiku 5.5, effort `low`. Local runs talk to the database in Singapore from India, so each tool call carries a long round trip; latency on the live site, where the server sits next to the database, is lower.
 
@@ -20,6 +23,10 @@ The first run passed every expectation in `intents.json`. Reading the transcript
 1. **Measure:** a `language_match` check was added to the grader (an English request must not get a reply with Hindi words), and the saved first run was regraded: 29/40.
 2. **Fix:** the prompt now says English by default, Hinglish or Hindi only when the user writes that way, and that the city never decides the language.
 3. **Check:** the second run scored 40/40, and a Hinglish conversation still gets Hinglish replies.
+
+## A step the server blocked
+
+Intent 5 ("order 10 paneer biryanis for the office", budget ₹400) on the live run: Genie previewed 10 portions for ₹2,280, the user said "yes", and the model called `place_order` straight away. The server refused with `USER_HAS_NOT_RECONFIRMED`, because above ₹2,000 or the budget one yes is not enough; Genie then asked the user to confirm the total once more, and the order went through only after the second yes. The model got it wrong and the check in code caught it, which is why that check is code and not a line in the prompt.
 
 ## What the numbers do not show
 
