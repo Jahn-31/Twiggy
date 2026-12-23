@@ -1,4 +1,4 @@
-"""FastAPI entry point. Genie routes are added in a later step."""
+"""FastAPI entry point: auth, commerce API, MCP server and the Genie agent."""
 
 from fastapi import FastAPI
 
@@ -8,6 +8,7 @@ from app.auth.token_routes import router as token_router
 from app.commerce.routes import router as commerce_router
 from app.config import settings
 from app.errors import AppError, app_error_handler
+from app.genie.routes import router as genie_router
 from app.mcp_server.endpoint import mcp_endpoint
 
 app = FastAPI(title="Twiggy Genie API", version="0.1.0")
@@ -15,6 +16,7 @@ app.include_router(auth_router)
 app.include_router(token_router)
 app.include_router(eval_router)
 app.include_router(commerce_router)
+app.include_router(genie_router)
 app.add_exception_handler(AppError, app_error_handler)
 # Both spellings, without a redirect: some MCP clients add a trailing slash and fail on a redirected POST
 app.add_route("/mcp", mcp_endpoint)
