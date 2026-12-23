@@ -42,6 +42,14 @@ class Settings(BaseSettings):
     vercel_project_production_url: str = ""
     vercel_url: str = ""
 
+    # Genie agent (D-019). The key is a secret: .env locally, Vercel env vars live.
+    anthropic_api_key: str = ""
+    genie_model: str = "claude-haiku-5-5"
+    genie_effort: str = "low"           # thinking depth; low keeps chat replies fast
+    # Spend guard (the site is public and the API key is billed): user messages, not LLM calls
+    genie_user_hourly_limit: int = 30
+    genie_daily_limit: int = 1500
+
     # All opening-hours logic uses Indian time, never the server's clock zone
     timezone: str = "Asia/Kolkata"
 

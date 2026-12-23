@@ -45,6 +45,20 @@ CODES: dict[str, tuple[int, str]] = {
     "EXTRA_CONFIRMATION_REQUIRED": (409, "Tell the user the exact total, ask again, and pass "
                                          "confirmed_total equal to that total."),
     "CANCEL_NOT_ALLOWED": (409, "Orders can be cancelled only before the restaurant starts preparing."),
+    # Genie agent
+    "USER_HAS_NOT_CONFIRMED": (409, "Show the user the preview (items, total, ETA, address) and wait "
+                                    "for a plain yes. Ask again if they changed something."),
+    "USER_HAS_NOT_RECONFIRMED": (409, "The total is above Rs 2,000 or over budget. Tell the user the exact "
+                                      "total and ask them to confirm it once more."),
+    "UNKNOWN_ALLERGEN": (422, "Use one of: dairy, gluten, soy, peanut, tree_nut, egg, shellfish."),
+    "UNKNOWN_DIET": (422, "Use one of: veg, eggetarian, jain, nonveg."),
+    "INVALID_ARGUMENTS": (422, "Check the tool's input schema and call it again."),
+    "TOOL_CALL_LIMIT": (429, "Stop calling tools. Tell the user where things stand and ask how to go on."),
+    "TOOL_FAILED": (500, "Something went wrong on the server. Tell the user and try once more."),
+    "CONVERSATION_NOT_FOUND": (404, "Start a new conversation by leaving conversation_id out."),
+    "CONVERSATION_FULL": (409, "Start a new conversation by leaving conversation_id out."),
+    "GENIE_RATE_LIMITED": (429, "Wait a little and try again. Ordering over MCP is not affected."),
+    "GENIE_UNAVAILABLE": (503, "Try again shortly. Ordering over MCP is not affected."),
 }
 
 

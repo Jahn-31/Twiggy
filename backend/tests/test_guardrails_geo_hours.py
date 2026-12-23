@@ -138,6 +138,8 @@ def test_outside_hours_blocks_only_when_enforced(monkeypatch):
 def test_error_codes_are_upper_snake_and_have_hints():
     for code, (status, hint) in CODES.items():
         assert code == code.upper() and " " not in code
-        assert 400 <= status < 500 and hint
+        assert 400 <= status < 600 and hint
+        # Only Genie's own failures are server errors; every rule the user can break is a 4xx
+        assert status < 500 or code in {"TOOL_FAILED", "GENIE_UNAVAILABLE"}
     with pytest.raises(ValueError):
         AppError("not_a_code", "x")

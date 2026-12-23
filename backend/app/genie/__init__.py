@@ -1,1 +1,1 @@
-"""Piece 3 backend, Genie agent: the agent loop that calls the MCP tools."""
+"""Genie: the food-ordering chat agent (D-019)."""
