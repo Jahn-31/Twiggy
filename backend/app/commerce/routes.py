@@ -4,12 +4,13 @@ MCP tools call too, so REST and MCP can never disagree."""
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, Query
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.auth.current_user import get_current_user
 from app.commerce import cart as cart_svc
-from app.commerce import catalog, orders, usual
+from app.commerce import catalog, orders, tracking, usual
 from app.commerce.schemas import CartView, Menu, OrderOut, PreviewOut, SearchResult, TrackOut
 from app.db.models import User
 from app.db.session import get_db
@@ -106,6 +107,14 @@ def track_latest_order(user: User = Depends(get_current_user), db: Session = Dep
 @router.get("/orders/{order_id}", response_model=TrackOut)
 def track_order(order_id: str, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     return orders.track_order(db, user, order_id, _now())
+
+
+@router.get("/orders/{order_id}/stream", response_class=StreamingResponse)
+def stream_order(order_id: str, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """G3: Server-Sent Events with the order now and on every status change, then `end`."""
+    order = orders._get_order(db, user, order_id)   # unknown or not yours: 404 before streaming
+    return StreamingResponse(tracking.order_events(user.id, order.id), media_type="text/event-stream",
+                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
 
 @router.post("/orders/{order_id}/cancel", response_model=OrderOut)
