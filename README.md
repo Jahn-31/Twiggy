@@ -113,7 +113,7 @@ Invoke-RestMethod -Method Post -Uri https://twiggy-mocha.vercel.app/api/eval/tok
 | **G2** Preference memory | Stated restrictions are saved (tighten only); **your usual** from past orders, re-checked against today's menu and profile | ✅ |
 | **G3** Live tracking | `GET /api/orders/{id}/stream` (Server-Sent Events); the order card in the chat updates itself | ✅ |
 | Bonus: Hinglish | Genie answers in Hinglish or Hindi when you write that way; "haan", "kar do" and "theek hai" count as yes | ✅ |
-| Bonus: voice | Not built | ❌ |
+| Bonus: voice | Mic button in the chat (browser speech recognition, Indian English). Speak and the message is sent when you stop; ordering still needs a yes to the bill. Shown in browsers that support it, such as Chrome and Edge | ✅ |
 | Bonus: group orders, time-of-day suggestions | Not built | ❌ |
 
 Why each piece works the way it does, with the alternatives considered: **[DECISIONS.md](DECISIONS.md)**. How the pieces fit: **[ARCHITECTURE.md](ARCHITECTURE.md)**.

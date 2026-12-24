@@ -98,6 +98,10 @@
 .composer:focus-within { box-shadow: 0 0 0 2px var(--sage-2); }
 .composer textarea { flex: 1; border: 0; background: none; resize: none; font: 15.5px/1.45 var(--sans); color: var(--ink); padding: 9px 0; max-height: 160px; outline: none; overflow-y: hidden; }
 .composer textarea::placeholder { color: var(--muted); }
+.composer .mic { width: 42px; height: 42px; border-radius: 50%; border: 0; background: var(--paper); color: var(--ink-2); display: grid; place-items: center; cursor: pointer; flex: none; transition: background .15s, color .15s; }
+.composer .mic[hidden] { display: none; }
+.composer .mic:hover { color: var(--ink); }
+.composer .mic.on { background: var(--chilli); color: #fff; animation: pulse 1.2s infinite; }
 .composer .send { width: 42px; height: 42px; border-radius: 50%; border: 0; background: var(--orange); color: #fff; display: grid; place-items: center; cursor: pointer; flex: none; transition: background .15s, opacity .15s; }
 .composer .send:hover { background: var(--orange-dark); }
 .composer .send:disabled { opacity: .45; cursor: default; }
@@ -138,7 +142,7 @@
   .composer { margin: 0 10px 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .m, .typing i, .tool.pending summary::before, .track .live::before { animation: none; }
+  .m, .typing i, .tool.pending summary::before, .track .live::before, .composer .mic.on { animation: none; }
   .track .road::after, .track .road span { transition: none; }
   .feed { scroll-behavior: auto; }
 }

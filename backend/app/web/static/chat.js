@@ -413,6 +413,46 @@
     box.style.overflowY = box.scrollHeight > 160 ? "auto" : "hidden";
   }
 
+  // ---------- voice (bonus) ----------
+  // The browser's own speech recognition: words appear in the box as you speak, and
+  // the message is sent when you stop. Placing an order still needs a yes to the bill.
+  // Hidden where the browser has no speech recognition (Firefox, for one).
+  const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const mic = $("[data-mic]");
+  if (Speech) {
+    const rec = new Speech();
+    rec.lang = "en-IN";            // Indian English; copes with Hinglish words too
+    rec.interimResults = true;
+    let listening = false, heard = "";
+    const setListening = (on) => {
+      listening = on;
+      mic.setAttribute("aria-pressed", String(on));
+      mic.classList.toggle("on", on);
+      box.placeholder = on ? "Listening… say what you’d like" : "Try “paneer something, under ₹300”";
+    };
+    rec.onresult = (e) => {
+      heard = [...e.results].map((r) => r[0].transcript).join("");
+      box.value = heard;
+      grow();
+    };
+    rec.onend = () => {
+      setListening(false);
+      if (heard.trim()) send(heard);
+      heard = "";
+    };
+    rec.onerror = (e) => {
+      if (e.error === "not-allowed" || e.error === "service-not-allowed") window.twiggy.toast("Microphone blocked. Allow it in the browser to speak.", "error");
+      else if (e.error !== "no-speech" && e.error !== "aborted") window.twiggy.toast("Couldn’t hear that. Try again or type.", "error");
+    };
+    mic.addEventListener("click", () => {
+      if (listening) { rec.stop(); return; }
+      if (busy) return;
+      heard = "";
+      try { rec.start(); setListening(true); } catch { /* already starting */ }
+    });
+    mic.hidden = false;
+  }
+
   form.addEventListener("submit", (e) => { e.preventDefault(); send(box.value); });
   box.addEventListener("input", grow);
   box.addEventListener("keydown", (e) => {
