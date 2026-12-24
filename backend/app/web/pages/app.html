@@ -25,6 +25,15 @@
 <main class="chat" hidden>
   <aside class="col side" aria-label="Conversations">
     <button class="pill primary new" type="button" data-new>New order <i aria-hidden="true">+</i></button>
+    <div data-usual hidden>
+      <h4>Your usual</h4>
+      <button class="usual" type="button" data-usual-go>
+        <span class="t" data-usual-name></span>
+        <span class="d" data-usual-dishes></span>
+        <span class="go">Same again →</span>
+        <svg viewBox="0 0 56 56" fill="none" stroke="#4b5240" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M8 28h40c0 11-9 18-20 18S8 39 8 28Z" fill="#fde3d0"/><path d="M14 28c2-4 6-6 10-5M24 28c3-5 9-6 14-3M36 28c2-2 5-2 7 0"/><path d="M22 18c-2-3 2-5 0-8M30 18c-2-3 2-5 0-8M38 18c-2-3 2-5 0-8" stroke="#8b917c"/><path d="M20 46l-2 4h20l-2-4"/></svg>
+      </button>
+    </div>
     <h4>Recent</h4>
     <ul class="convs" data-convs><li class="muted">No conversations yet.</li></ul>
   </aside>

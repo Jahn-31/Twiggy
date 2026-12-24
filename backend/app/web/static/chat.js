@@ -209,6 +209,22 @@
       <ul>${rows}</ul>${warn}<div class="c-total"><span>Total</span><b>${rupees(c.total)}</b></div>`;
   }
 
+  // ---------- your usual (G2) ----------
+  // "Same again" asks Genie, it does not order: the cart, the bill and the yes still happen.
+  let usualName = "";
+  async function loadUsual() {
+    const r = await api("/api/orders/usual");
+    const u = r.ok ? r.data.usual : null;
+    const box = $("[data-usual]");
+    box.hidden = !u || !u.delivers_to_you;
+    if (box.hidden) return;
+    usualName = u.restaurant_name;
+    $("[data-usual-name]").textContent = u.restaurant_name;
+    const dishes = u.items.map((i) => `${i.name}${i.quantity > 1 ? ` × ${i.quantity}` : ""}`).join(", ");
+    $("[data-usual-dishes]").textContent = `${dishes} · ${rupees(u.total)} · ordered ${u.times_ordered} times`;
+  }
+  $("[data-usual-go]").addEventListener("click", () => send(`My usual from ${usualName}, please`));
+
   async function loadCart() {
     const r = await api("/api/cart");
     if (r.ok) drawCart(r.data);
@@ -276,7 +292,7 @@
     box.value = "";
     grow();
     const reply = newReply();
-    let meta = null;
+    let meta = null, placed = false;
     try {
       const res = await fetch("/api/genie/chat", {
         method: "POST",
@@ -304,11 +320,13 @@
         else if (event === "cart") drawCart(data);
         else if (event === "error") reply.error(data.message);
         else if (event === "done") meta = data;
+        if (event === "tool_result" && data.ok && data.name === "place_order") placed = true;
       }
     } catch {
       reply.error("Lost the connection to Genie. Your cart is saved; please try again.");
     } finally {
       reply.done(meta);
+      if (placed) loadUsual();
       busy = false;
       sendBtn.disabled = false;
       feed.removeAttribute("aria-busy");
@@ -358,6 +376,7 @@
 
   // ---------- start ----------
   loadCart();
+  loadUsual();
   const start = new URLSearchParams(location.search).get("c");
   if (start) await openConversation(start);
   else loadConversations();

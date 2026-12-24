@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.auth.current_user import get_current_user
 from app.commerce import cart as cart_svc
-from app.commerce import catalog, orders
+from app.commerce import catalog, orders, usual
 from app.commerce.schemas import CartView, Menu, OrderOut, PreviewOut, SearchResult, TrackOut
 from app.db.models import User
 from app.db.session import get_db
@@ -90,6 +90,12 @@ def place_order(body: PlaceOrderIn, user: User = Depends(get_current_user), db: 
 @router.get("/orders", response_model=list[OrderOut])
 def list_orders(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     return orders.list_orders(db, user, _now())
+
+
+@router.get("/orders/usual", response_model=usual.UsualOut)
+def your_usual(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """G2: the most-ordered restaurant and its last dishes, re-checked for today. null if none."""
+    return {"usual": usual.find_usual(db, user, _now())}
 
 
 @router.get("/orders/latest", response_model=TrackOut)
