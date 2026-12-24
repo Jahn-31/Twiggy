@@ -1,0 +1,46 @@
+"""The website is served by the same app: pages, static files, and no clash with the API."""
+
+import re
+
+import pytest
+
+from app.web.pages import PAGES, PAGES_DIR, STATIC_DIR
+
+
+@pytest.mark.parametrize("path", list(PAGES))
+def test_pages_are_served_as_html(api, path):
+    r = api.get(path)
+    assert r.status_code == 200
+    assert r.headers["content-type"].startswith("text/html")
+    assert "<!DOCTYPE html>" in r.text
+
+
+def test_static_files_are_served(api):
+    for name in ("site.css", "api.js", "site.js", "auth.js", "favicon.svg"):
+        assert api.get(f"/static/{name}").status_code == 200
+
+
+def test_every_local_asset_a_page_links_to_exists():
+    for page in PAGES.values():
+        html = (PAGES_DIR / page).read_text(encoding="utf-8")
+        for ref in re.findall(r'(?:src|href)="/static/([^"]+)"', html):
+            assert (STATIC_DIR / ref).is_file(), f"{page} links to missing /static/{ref}"
+
+
+def test_pages_do_not_shadow_the_api(api):
+    assert api.get("/health").json()["status"] == "ok"
+    assert api.get("/static/../app/config.py").status_code == 404
+
+
+def test_signup_form_offers_exactly_the_api_choices():
+    """The form's diet and allergen values must match what the API accepts."""
+    from typing import get_args
+
+    from app.auth.schemas import Allergen
+    from app.db.models import Diet
+
+    html = (PAGES_DIR / "signup.html").read_text(encoding="utf-8")
+    diets = set(re.findall(r'name="diet" value="([^"]+)"', html))
+    allergens = set(re.findall(r'name="allergens" value="([^"]+)"', html))
+    assert diets == {d.value for d in Diet}
+    assert allergens == set(get_args(Allergen))

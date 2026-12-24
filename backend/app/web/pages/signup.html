@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign up · Twiggy</title>
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400..800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;600&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/site.css">
+</head>
+<body>
+<div class="auth">
+  <aside class="auth-side" aria-hidden="true">
+    <a class="logo" href="/">tw<span class="i">ı<svg viewBox="0 0 20 20"><path d="M3 17C4 8 10 3 18 2c-1 8-6 14-15 15Z" fill="#3d7a2e"/><path d="M4 16C8 11 11 8 15 5" stroke="#e4e8d3" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg></span>ggy</a>
+    <div class="quote">
+      <div class="receipt">
+        <div class="r-top"><span class="r-head">Your safety rules</span></div>
+        <div class="r-sub">checked on every order</div>
+        <div class="rule"></div>
+        <div class="row"><span class="n">Diet</span><span>veg</span></div>
+        <div class="row"><span class="n">Allergies</span><span>peanut</span></div>
+        <div class="row"><span class="n">Budget</span><span>₹300</span></div>
+        <div class="rule"></div>
+        <div class="ok">✓ enforced by the server, not the AI</div>
+      </div>
+      <span class="hand">set once, kept forever</span>
+      <p>Tell us what you can’t eat. <em>We’ll remember.</em></p>
+    </div>
+  </aside>
+  <main class="auth-main">
+    <form class="form" data-auth="signup" novalidate>
+      <h1 class="rise">Create your account</h1>
+      <p class="intro rise" style="--d:.05s">Two minutes now, and Genie never suggests something you can’t eat.</p>
+      <div class="error" role="alert" tabindex="-1"></div>
+      <fieldset class="rise" style="--d:.1s">
+        <legend>You</legend>
+        <label class="field"><span>Name <small>(what Genie calls you)</small></span><input class="input" name="name" autocomplete="given-name" maxlength="80"></label>
+        <label class="field"><span>Email</span><input class="input" type="email" name="email" autocomplete="email" required></label>
+        <label class="field"><span>Password <small>(8 characters or more)</small></span><input class="input" type="password" name="password" autocomplete="new-password" minlength="8" maxlength="128" required></label>
+      </fieldset>
+      <fieldset class="rise" style="--d:.14s">
+        <legend>Where we deliver</legend>
+        <div class="two">
+          <label class="field"><span>City</span><select class="input" name="city" required><option value="">Loading…</option></select></label>
+          <label class="field"><span>Area</span><select class="input" name="area" required disabled></select></label>
+        </div>
+        <label class="field"><span>Address <small>(flat, street; shown on your orders)</small></span><input class="input" name="address_text" autocomplete="street-address" maxlength="300"></label>
+      </fieldset>
+      <fieldset class="rise" style="--d:.18s">
+        <legend>What you eat</legend>
+        <div class="choices" role="radiogroup" aria-label="Diet">
+          <label class="choice"><input type="radio" name="diet" value="veg" checked required><span><span class=veg></span>Veg</span></label>
+          <label class="choice"><input type="radio" name="diet" value="eggetarian" required><span>Eggetarian</span></label>
+          <label class="choice"><input type="radio" name="diet" value="jain" required><span><span class=veg></span>Jain</span></label>
+          <label class="choice"><input type="radio" name="diet" value="nonveg" required><span>Non-veg</span></label>
+        </div>
+        <p class="help">Allergies (tap all that apply)</p>
+        <div class="choices" style="margin-top:8px">
+          <label class="choice"><input class="allergen" type="checkbox" name="allergens" value="peanut"><span>Peanut</span></label>
+          <label class="choice"><input class="allergen" type="checkbox" name="allergens" value="tree_nut"><span>Tree nuts</span></label>
+          <label class="choice"><input class="allergen" type="checkbox" name="allergens" value="dairy"><span>Dairy</span></label>
+          <label class="choice"><input class="allergen" type="checkbox" name="allergens" value="gluten"><span>Gluten</span></label>
+          <label class="choice"><input class="allergen" type="checkbox" name="allergens" value="egg"><span>Egg</span></label>
+          <label class="choice"><input class="allergen" type="checkbox" name="allergens" value="soy"><span>Soy</span></label>
+          <label class="choice"><input class="allergen" type="checkbox" name="allergens" value="shellfish"><span>Shellfish</span></label>
+        </div>
+        <label class="field" style="margin-top:16px"><span>Usual budget per order <small>(optional, in ₹)</small></span><input class="input" type="number" name="default_budget" min="1" max="100000" inputmode="numeric" placeholder="e.g. 400"></label>
+      </fieldset>
+      <button class="pill primary submit" type="submit">Create account <i aria-hidden="true">→</i></button>
+      <p class="switch">Already have one? <a class="textlink" href="/login">Log in</a></p>
+    </form>
+  </main>
+</div>
+<script src="/static/api.js"></script>
+<script src="/static/auth.js"></script>
+</body>
+</html>

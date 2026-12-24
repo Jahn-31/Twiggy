@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Log in · Twiggy</title>
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400..800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;600&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/site.css">
+</head>
+<body>
+<div class="auth">
+  <aside class="auth-side" aria-hidden="true">
+    <a class="logo" href="/">tw<span class="i">ı<svg viewBox="0 0 20 20"><path d="M3 17C4 8 10 3 18 2c-1 8-6 14-15 15Z" fill="#3d7a2e"/><path d="M4 16C8 11 11 8 15 5" stroke="#e4e8d3" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg></span>ggy</a>
+    <div class="quote">
+      <div class="receipt">
+        <div class="r-top"><span class="r-head">Biryani Express 31</span><span class="r-rate">★ 4.7</span></div>
+        <div class="r-sub">your usual · ordered 4 times</div>
+        <div class="rule"></div>
+        <div class="row"><span class="veg"></span><span class="n">Fruit Custard</span><span>1 × 124</span></div>
+        <div class="rule"></div>
+        <div class="row total"><span class="n">Total</span><span>₹124</span></div>
+      </div>
+      <span class="hand">same again?</span>
+      <p>Welcome back. <em>Hungry again?</em></p>
+    </div>
+  </aside>
+  <main class="auth-main">
+    <form class="form" data-auth="login" novalidate>
+      <h1 class="rise">Log in</h1>
+      <p class="intro rise" style="--d:.05s">Pick up where you left off. Your orders and preferences are waiting.</p>
+      <div class="error" role="alert" tabindex="-1"></div>
+      <label class="field rise" style="--d:.1s"><span>Email</span><input class="input" type="email" name="email" autocomplete="email" required></label>
+      <label class="field rise" style="--d:.14s"><span>Password</span><input class="input" type="password" name="password" autocomplete="current-password" required></label>
+      <button class="pill primary submit rise" style="--d:.18s" type="submit">Log in <i aria-hidden="true">→</i></button>
+      <p class="switch">New here? <a class="textlink" href="/signup">Create an account</a></p>
+    </form>
+  </main>
+</div>
+<script src="/static/api.js"></script>
+<script src="/static/auth.js"></script>
+</body>
+</html>

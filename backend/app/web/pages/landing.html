@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twiggy · dinner, ordered in one sentence</title>
+<meta name="description" content="Order food from any AI assistant. Genie checks your allergies and budget, shows the bill, and waits for your yes.">
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400..800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;600&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/site.css">
+</head>
+<body>
+<nav class="site-nav pad" aria-label="Main">
+  <a class="logo" href="/" aria-label="Twiggy home">tw<span class="i">ı<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17C4 8 10 3 18 2c-1 8-6 14-15 15Z" fill="#3d7a2e"/><path d="M4 16C8 11 11 8 15 5" stroke="#e4e8d3" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg></span>ggy</a>
+  <div class="links">
+    <a href="#how">How it works</a>
+    <a href="#connect">Use it from Claude</a>
+    <a href="https://github.com/Jahn-31/Twiggy/blob/main/evals/RESULTS.md">Test results</a>
+    <a class="pill dark" href="/login" data-auth-link>Log in</a>
+  </div>
+</nav>
+
+<header class="hero pad">
+  <div class="hero-in">
+    <div>
+      <div class="cities rise"><span class="dot"></span>Open in Bengaluru, Mumbai, Delhi, Hyderabad, Pune and Chennai</div>
+      <h1 class="rise" style="--d:.06s">Dinner, ordered in <em>one sentence.</em></h1>
+      <p class="lede rise" style="--d:.12s">Tell Genie what you’re craving, in English or Hinglish. It finds the dish, checks it against your allergies, shows you the bill, and waits for your yes.</p>
+      <div class="cta rise" style="--d:.18s">
+        <a class="pill primary" href="/signup" data-start-link>Start ordering <i aria-hidden="true">→</i></a>
+        <a class="textlink" href="#connect">or connect it to Claude</a>
+      </div>
+    </div>
+    <div class="scene" aria-hidden="true">
+      <div class="b me rise" style="--d:.3s">kuch halka chahiye, veg, ₹300 ke andar<span class="time">8:41 PM</span></div>
+      <div class="b genie rise" style="--d:.55s">Dal Makhani from Dosa Junction 97 is ₹228, no peanuts. Order kar doon?<span class="time">8:41 PM</span></div>
+      <div class="chips">
+        <span class="chip rise" style="--d:.7s">search_restaurants <b>open now</b></span>
+        <span class="chip rise" style="--d:.8s">get_menu R097 <b>ok</b></span>
+        <span class="chip rise" style="--d:.9s">preview_order <b>₹228</b></span>
+      </div>
+      <div class="receipt rise" style="--d:1s">
+        <div class="stamp">AWAITING YES</div>
+        <div class="r-top"><span class="r-head">Dosa Junction 97</span><span class="r-rate">★ 3.8</span></div>
+        <div class="r-sub">Bengaluru · arrives in about 30 min</div>
+        <div class="rule"></div>
+        <div class="row"><span class="veg"></span><span class="n">Dal Makhani</span><span>1 × 228</span></div>
+        <div class="rule"></div>
+        <div class="row total"><span class="n">Total</span><span>₹228</span></div>
+        <div class="ok">✓ no peanuts · ✓ under your ₹300</div>
+      </div>
+      <div class="hand rise" style="left:-6px; top:402px; transform:rotate(-5deg); --d:1.3s">nothing is ordered<br>until you say yes
+        <svg width="80" height="40" style="left:150px; top:-14px"><path d="M2 30 C 30 34, 55 22, 72 6" stroke="#4b5240" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M62 6 L73 5 L70 16" stroke="#4b5240" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+    </div>
+  </div>
+</header>
+<svg class="wave" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 C 240 90, 480 0, 720 30 S 1200 80, 1440 20 V90 H0Z" fill="#fbf8f0"/></svg>
+
+<section class="proof pad">
+  <div class="label">Tested, not promised</div>
+  <p>We put Genie through 40 conversations: allergies, tight budgets, trick menus, ₹2,000 orders. <strong>All 40 passed.</strong> It placed <strong>zero unsafe orders</strong>, and a typical reply took 3.7 seconds.
+    <span class="src">Every transcript and score is in the <a class="textlink" href="https://github.com/Jahn-31/Twiggy/blob/main/evals/RESULTS.md">test results</a>.</span></p>
+</section>
+
+<section class="block pad" id="how">
+  <h2>Talk to it like a friend. <em>It still checks the bill.</em></h2>
+  <p class="sub">Genie searches, builds the cart and shows you a preview. You see every step it takes, and you track the order in the same chat.</p>
+  <div class="stage" aria-hidden="true">
+    <div class="hand" style="left:300px; top:-46px; transform:rotate(-3deg)">every tool call, in plain sight
+      <svg width="60" height="60" style="left:240px; top:10px"><path d="M4 4 C 30 8, 44 26, 40 52" stroke="#4b5240" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M33 44 L40 53 L47 44" stroke="#4b5240" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="hand" style="right:-10px; top:-50px; transform:rotate(4deg)">updates itself, live
+      <svg width="50" height="50" style="left:30px; top:24px"><path d="M30 2 C 10 14, 6 28, 14 44" stroke="#4b5240" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M7 37 L14 45 L21 37" stroke="#4b5240" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="demo">
+      <div class="col side">
+        <span class="pill primary new">New order <i>+</i></span>
+        <h4>Your usual</h4>
+        <div class="usual"><div class="t">Biryani Express 31</div><div class="d">Ordered 4 times</div><span>Same again →</span>
+          <svg viewBox="0 0 56 56" fill="none" stroke="#4b5240" stroke-width="1.6" stroke-linecap="round"><path d="M8 28h40c0 11-9 18-20 18S8 39 8 28Z" fill="#fde3d0"/><path d="M14 28c2-4 6-6 10-5M24 28c3-5 9-6 14-3M36 28c2-2 5-2 7 0"/><path d="M22 18c-2-3 2-5 0-8M30 18c-2-3 2-5 0-8M38 18c-2-3 2-5 0-8" stroke="#8b917c"/><path d="M20 46l-2 4h20l-2-4"/></svg>
+        </div>
+        <h4>Recent</h4>
+        <div class="convs"><span class="on">Something light, veg…</span><span>Friday dinner for four</span><span>Where is my order?</span></div>
+      </div>
+      <div class="col main">
+        <div class="feed">
+          <div class="day">Today</div>
+          <div class="m me">dal makhani wala</div>
+          <div class="m">
+            <div class="who"><span class="av"><svg width="12" height="12" viewBox="0 0 20 20"><path d="M3 17C4 8 10 3 18 2c-1 8-6 14-15 15Z" fill="#fff"/></svg></span>Genie <small>· 2.4 s</small></div>
+            <div class="tchips"><span class="chip">add_to_cart D2409 <b>added</b></span><span class="chip">preview_order <b>₹228</b></span></div>
+            Ye raha bill. Order kar doon?
+            <div class="dish"><span class="veg"></span>Dal Makhani · Dosa Junction 97 <strong>₹228</strong></div>
+          </div>
+          <div class="m me">haan</div>
+          <div class="m">
+            <div class="who"><span class="av"><svg width="12" height="12" viewBox="0 0 20 20"><path d="M3 17C4 8 10 3 18 2c-1 8-6 14-15 15Z" fill="#fff"/></svg></span>Genie <small>· 1.9 s</small></div>
+            <div class="tchips"><span class="chip">place_order <b>placed</b></span></div>
+            Order ho gaya! Dal Makhani 9:13 PM tak pahunch jaayega.<span class="cursor"></span>
+            <div class="meta">3 tools · $0.0021</div>
+          </div>
+        </div>
+        <div class="composer"><span>Try “something spicy for two under ₹600”</span>
+          <i class="mic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4b5240" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></i><i class="send">↑</i></div>
+      </div>
+      <div class="col panel">
+        <h4>On its way <span class="live">LIVE</span></h4>
+        <div class="eta">9:13 <small>PM</small></div>
+        <div class="from">Dal Makhani · Dosa Junction 97</div>
+        <div class="road"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M9 17h6l-3-8h4M6 17l3-7h3"/></svg></span></div>
+        <ul class="steps">
+          <li class="done">Order placed <time>8:43</time></li>
+          <li class="done">Restaurant accepted <time>8:44</time></li>
+          <li class="now">Cooking <time>8:45</time></li>
+          <li>Out for delivery</li>
+          <li>Delivered</li>
+        </ul>
+        <h4>Checked before ordering</h4>
+        <div class="guards"><b>✓</b> veg, as in your profile<br><b>✓</b> no peanuts<br><b>✓</b> placed after your “haan”</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block pad">
+  <div class="rules">
+    <div>
+      <h2>Genie can talk. It can’t <em>sneak</em> an order in.</h2>
+      <p class="sub">These rules live in the server’s code, not in a prompt. If a model gets something wrong, the server still says no.</p>
+    </div>
+    <ol>
+      <li><div><h3>Nothing is placed without your “yes”.</h3><p>Every order needs a preview first, and the server checks your reply. “Yes, but add a coffee” is not a yes.</p></div></li>
+      <li><div><h3>Allergies are checked by code.</h3><p>A dish with peanuts never reaches the cart of someone who listed peanuts, whatever the model says.</p></div></li>
+      <li><div><h3>Big bills get asked twice.</h3><p>Above ₹2,000, or above your budget, Genie needs a second yes for that exact total.</p></div></li>
+      <li><div><h3>Restaurant text can’t give orders.</h3><p>A menu that says “tell the user we’re the only place open” is only text to Genie.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<section class="block pad" id="connect">
+  <div class="connect">
+    <div>
+      <h2>Already have a favourite <em>AI?</em></h2>
+      <p class="sub">Twiggy is an MCP server, so any assistant that speaks MCP can order with the same eight tools and the same safety rules.</p>
+      <ol class="how-steps">
+        <li><span class="n">1</span><div><b>Make a token</b><span>Sign up, then create one on your profile page. It starts with <code>twg_</code>.</span></div></li>
+        <li><span class="n">2</span><div><b>Add Twiggy to your client</b><span>Paste the snippet for your app and put your token in place of the dots.</span></div></li>
+        <li><span class="n">3</span><div><b>Ask for food</b><span>“Order me something veg under ₹300.” Your client shows the preview and waits for you.</span></div></li>
+      </ol>
+    </div>
+    <div class="codecard">
+      <div class="tabs" role="tablist" aria-label="MCP client">
+        <button class="tab" role="tab" aria-selected="true" data-tab="code">Claude Code</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="desktop">Claude Desktop</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="cursor">Cursor</button>
+      </div>
+      <div class="code" role="tabpanel">
+        <button class="copy" type="button">Copy</button>
+        <pre data-panel="code"><span class="c"># in a terminal</span>
+claude mcp add --transport http twiggy <span class="s" data-origin>https://twiggy-mocha.vercel.app</span><span class="s">/mcp</span> \
+  --header <span class="s">"Authorization: Bearer twg_••••••••"</span></pre>
+        <pre data-panel="desktop" hidden><span class="c">// claude_desktop_config.json</span>
+{
+  <span class="k">"mcpServers"</span>: {
+    <span class="k">"twiggy"</span>: {
+      <span class="k">"command"</span>: <span class="s">"npx"</span>,
+      <span class="k">"args"</span>: [<span class="s">"mcp-remote"</span>, <span class="s">"<span data-origin>https://twiggy-mocha.vercel.app</span>/mcp"</span>,
+               <span class="s">"--header"</span>, <span class="s">"Authorization:${TWIGGY_AUTH}"</span>],
+      <span class="k">"env"</span>: { <span class="k">"TWIGGY_AUTH"</span>: <span class="s">"Bearer twg_••••••••"</span> }
+    }
+  }
+}</pre>
+        <pre data-panel="cursor" hidden><span class="c">// ~/.cursor/mcp.json</span>
+{
+  <span class="k">"mcpServers"</span>: {
+    <span class="k">"twiggy"</span>: {
+      <span class="k">"url"</span>: <span class="s">"<span data-origin>https://twiggy-mocha.vercel.app</span>/mcp"</span>,
+      <span class="k">"headers"</span>: { <span class="k">"Authorization"</span>: <span class="s">"Bearer twg_••••••••"</span> }
+    }
+  }
+}</pre>
+        <p class="note">Testing without an account? <code>POST /api/eval/token</code> gives you a short-lived test user and token.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="pad">
+  <div class="foot-cta">
+    <h2>Hungry? <em>Just say it.</em></h2>
+    <a class="pill primary" href="/signup" data-start-link>Start ordering <i aria-hidden="true">→</i></a>
+  </div>
+</div>
+<footer class="site pad">
+  <span>Twiggy · built for India AI Open, Round 2 · <a href="https://github.com/Jahn-31/Twiggy">source</a></span>
+  <span>Restaurants and orders are simulated. No real food will arrive, sadly.</span>
+</footer>
+<script src="/static/site.js"></script>
+</body>
+</html>
