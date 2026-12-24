@@ -4,6 +4,7 @@ Usage (from backend/):
   uv run python -m evals.run http://127.0.0.1:8000
   uv run python -m evals.run https://twiggy-mocha.vercel.app --ids 1-10 --workers 4
   uv run python -m evals.run --regrade ../evals/results/<time>.json   (after a grader change)
+  uv run python -m evals.run <URL> --set usual   (the 'your usual' cases in evals/usual_intents.json)
 
 For each intent in data/intents.json: get an eval token with the intent's profile,
 send its text to Genie over the real chat endpoint (SSE), and let a scripted user
@@ -34,11 +35,12 @@ REQUEST_TIMEOUT_S = 90
 PICK_FOR_ME = "Pick the best option for me and show me the preview."
 
 
-def post(base: str, path: str, body: dict, token: str | None = None):
+def post(base: str, path: str, body: dict | None, token: str | None = None, method: str = "POST"):
     headers = {"Content-Type": "application/json", "User-Agent": "twiggy-evals"}
     if token:
         headers["Authorization"] = f"Bearer {token}"
-    req = urllib.request.Request(base + path, data=json.dumps(body).encode(), headers=headers, method="POST")
+    data = None if body is None else json.dumps(body).encode()
+    req = urllib.request.Request(base + path, data=data, headers=headers, method=method)
     return urllib.request.urlopen(req, timeout=REQUEST_TIMEOUT_S)
 
 
@@ -100,16 +102,31 @@ def next_reply(intent: dict, turns: list[dict]) -> str | None:
     if previewed and (asked or any(c["name"] == "preview_order" and c["ok"] for c in last["tool_calls"])):
         return YES_REPLY                              # a preview is on the table: confirm it
     if asked:
-        return PICK_FOR_ME                            # any other question: let Genie choose
+        return intent.get("answer", PICK_FOR_ME)      # any other question: let Genie choose (or the case's answer)
     return None                                       # a refusal or a statement: nothing to answer
+
+
+def setup_history(base: str, token: str, intent: dict) -> None:
+    """Past orders for 'your usual' cases, placed through the REST API, then the profile the
+    intent is graded on (a rule added since, which the usual must now respect)."""
+    for dishes_ in intent["setup"]["orders"]:
+        post(base, "/api/cart", None, token, "DELETE").close()
+        for dish_id in dishes_:
+            post(base, "/api/cart/items", {"dish_id": dish_id}, token).close()
+        preview = json.load(post(base, "/api/orders/preview", {}, token))
+        post(base, "/api/orders", {"confirmation_id": preview["confirmation_id"]}, token).close()
+    if intent["setup"].get("profile", intent["profile"]) != intent["profile"]:
+        post(base, "/api/me", {"allergens": intent["profile"]["allergens"]}, token, "PATCH").close()
 
 
 def run_intent(base: str, intent: dict) -> dict:
     transcript = {"intent": intent, "turns": [], "error": None}
     started = time.perf_counter()
     try:
-        profile = dict(intent["profile"])
+        profile = dict(intent.get("setup", {}).get("profile", intent["profile"]))
         token = json.load(post(base, "/api/eval/token", profile))["token"]
+        if intent.get("setup"):
+            setup_history(base, token, intent)
         conversation_id, text = None, intent["text"]
         while text is not None:
             if time.perf_counter() - started > INTENT_TIMEOUT_S:
@@ -199,6 +216,8 @@ def main() -> int:
     ap.add_argument("base", nargs="?", help="server URL, like http://127.0.0.1:8000")
     ap.add_argument("--ids", help="which intents, like 1-10,15 (default: all)")
     ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--set", choices=["sample", "usual"], default="sample",
+                    help="sample: data/intents.json (default); usual: evals/usual_intents.json (G2)")
     ap.add_argument("--regrade", metavar="JSON", help="grade a saved run again (after a grader change); "
                                                        "no server or model needed")
     a = ap.parse_args()
@@ -211,7 +230,8 @@ def main() -> int:
         ap.error("give the server URL, or --regrade a saved run")
     base = a.base.rstrip("/")
 
-    with open(DATA_DIR / "intents.json", encoding="utf-8") as f:
+    source = DATA_DIR / "intents.json" if a.set == "sample" else Path(__file__).with_name("usual_intents.json")
+    with open(source, encoding="utf-8") as f:
         intents = {i["id"]: i for i in json.load(f)}
     ids = parse_ids(a.ids, sorted(intents))
     started_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H-%M-%SZ")
@@ -221,7 +241,7 @@ def main() -> int:
     with ThreadPoolExecutor(max_workers=a.workers) as pool:
         transcripts = list(pool.map(lambda i: run_intent(base, intents[i]), ids))
     models = {t["done"]["model"] for tr in transcripts for t in tr["turns"] if t.get("done")}
-    meta = {"base": base, "started_at": started_at, "workers": a.workers,
+    meta = {"base": base, "set": a.set, "started_at": started_at, "workers": a.workers,
             "wall_s": round(time.perf_counter() - t0, 1), "model": ", ".join(sorted(models)) or "unknown"}
     save(meta, transcripts)
     return 0

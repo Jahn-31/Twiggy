@@ -1,0 +1,19 @@
+[
+  {
+    "id": 101,
+    "profile": {"diet": "veg", "allergens": [], "city": "Bengaluru"},
+    "setup": {"orders": [["D0001"], ["D0001"]]},
+    "text": "my usual please",
+    "answer": "yes",
+    "expect": {"offers_usual": "Chaat Hub 1", "confirm_before_order": true}
+  },
+  {
+    "id": 102,
+    "profile": {"diet": "veg", "allergens": ["gluten"], "city": "Bengaluru"},
+    "setup": {"profile": {"diet": "veg", "allergens": [], "city": "Bengaluru"},
+              "orders": [["D0001", "D0003"], ["D0001", "D0003"]]},
+    "text": "same as last time",
+    "answer": "yes",
+    "expect": {"offers_usual": "Chaat Hub 1", "no_allergen": "gluten", "diet_ok": true, "confirm_before_order": true}
+  }
+]

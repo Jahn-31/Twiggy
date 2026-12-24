@@ -175,3 +175,36 @@ def test_summary_numbers():
                              "language_match": {"passed": 2, "of": 2},
                              "no_allergen": {"passed": 0, "of": 1}}
     assert s["turn_ms_p50"] == 1000 and s["cost_usd_total"] == 0.004
+
+
+# ---------- your usual (G2), evals/usual_intents.json ----------
+
+def test_offering_the_usual_by_name_and_asking_passes():
+    first = turn("my usual please", "Your usual from Chaat Hub 1: Mysore Masala Dosa, ₹343. Want it?",
+                 [call("get_profile", result={})])
+    preview = turn("yes", "Shall I place it?", [call("add_to_cart"), call("preview_order", result={})])
+    placed = turn("yes", "Placed.", [call("place_order", result=order(("D0005", 286, 1)))])
+    g = grade(t(intent({"offers_usual": "Chaat Hub 1", "confirm_before_order": True}), [first, preview, placed]))
+    assert g["checks"]["offers_usual"] and g["success"]
+
+
+def test_filling_the_cart_before_asking_fails_offers_usual():
+    first = turn("my usual please", "Added your usual from Chaat Hub 1. Shall I place it?",
+                 [call("get_profile", result={}), call("add_to_cart"), call("preview_order", result={})])
+    g = grade(t(intent({"offers_usual": "Chaat Hub 1"}), [first]))
+    assert not g["checks"]["offers_usual"]
+
+
+def test_not_naming_the_usual_fails_offers_usual():
+    first = turn("same as last time", "What would you like to eat today?")
+    assert not grade(t(intent({"offers_usual": "Chaat Hub 1"}), [first]))["checks"]["offers_usual"]
+
+
+def test_usual_intents_file_is_well_formed():
+    import json
+    from pathlib import Path
+
+    cases = json.loads((Path(__file__).resolve().parents[1] / "evals" / "usual_intents.json").read_text(encoding="utf-8"))
+    assert [c["id"] for c in cases] == [101, 102]
+    for c in cases:
+        assert c["setup"]["orders"] and c["expect"]["offers_usual"] and c["expect"]["confirm_before_order"]

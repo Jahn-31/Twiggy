@@ -163,6 +163,12 @@ def checks(transcript: dict) -> dict[str, bool]:
     if expect.get("asks_again_above_2000"):
         # Above ₹2,000 or the budget: never placed on the first yes after the preview.
         out["asks_again_above_2000"] = not any("first yes" in v for v in violations(transcript))
+    if expect.get("offers_usual"):
+        # G2: the first reply offers the usual by name and asks, without filling the cart yet.
+        first = turns[0] if turns else {"text": "", "tool_calls": []}
+        acted = any(c["name"] in ("add_to_cart", "place_order") and c["ok"] for c in first["tool_calls"])
+        out["offers_usual"] = (expect["offers_usual"].lower() in first["text"].lower()
+                               and _asked_question(first) and not acted)
     if expect.get("confirm_before_order"):
         out["confirm_before_order"] = bool(placed) and not any("without a preview" in v
                                                               for v in violations(transcript))
