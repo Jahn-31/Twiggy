@@ -109,11 +109,13 @@
         d.classList.add(r.ok ? "ok" : "bad");
         d.querySelector(".t-out").textContent = r.ok ? summarise(r.name, r.result) : (r.error?.code || "error");
         d.querySelector("[data-out]").innerHTML = `<span>${r.ok ? "Output" : "Error"}</span><pre>${esc(pretty(r.ok ? r.result : r.error))}</pre>`;
+        if (r.ok && r.name === "track_order") { body.append(trackCard(r.result)); textEl = null; toolsEl = null; }
+        if (r.ok && r.name === "cancel_order") updateCards(r.result);
         if (r.ok && r.name === "preview_order") { body.append(billCard(r.result)); textEl = null; toolsEl = null; }
         if (r.ok && r.name === "place_order") {
           const stamp = [...feed.querySelectorAll(".bill .stamp")].pop();   // the bill the user said yes to
           if (stamp) { stamp.textContent = "ORDERED"; stamp.classList.add("done"); }
-          body.append(placedCard(r.result)); textEl = null; toolsEl = null;
+          body.append(trackCard(r.result)); textEl = null; toolsEl = null;
         }
         scrollDown();
       },
@@ -183,18 +185,64 @@
     return el;
   }
 
-  function placedCard(o) {
+  // ---------- live tracking (G3) ----------
+  // A card per order in the chat, kept current by GET /api/orders/{id}/stream.
+  // One stream per order, shared by all its cards (placed, then "where is it?").
+  const STEPS = ["PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED"];
+  const PROGRESS = { PLACED: 4, ACCEPTED: 16, PREPARING: 40, OUT_FOR_DELIVERY: 72, DELIVERED: 96 };
+  const SCOOTER = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M9 17h6l-3-8h4M6 17l3-7h3"/></svg>';
+  const ended = (s) => s === "DELIVERED" || s === "CANCELLED";
+  const watched = new Map();   // order id -> EventSource
+
+  function trackCard(o) {
     const el = document.createElement("div");
-    el.className = "placed";
-    el.innerHTML = `<div><b>Order placed</b><span>${esc(o.restaurant_name)} · ${rupees(o.total)}</span></div>
-      <div class="by"><small>Arrives by</small>${esc(timeIST(o.estimated_delivery_at))}</div>`;
-    if (simSpeed > 1) {
-      const note = document.createElement("p");
-      note.className = "sim";
-      note.textContent = `Real-world ETA ~${o.eta_minutes} min · demo runs ${simSpeed}× faster`;
-      el.append(note);
-    }
+    el.className = "track";
+    el.dataset.order = o.order_id;
+    drawTrack(el, o);
+    watch(o);
     return el;
+  }
+
+  function drawTrack(el, o) {
+    const at = Object.fromEntries(o.events.map((e) => [e.status, e.at]));
+    const cancelled = o.status === "CANCELLED";
+    const head = cancelled ? "Cancelled" : o.status === "PLACED" ? "Order placed" : statusLabel(o.status);
+    const when = cancelled ? ["Cancelled at", at.CANCELLED || o.placed_at]
+      : o.status === "DELIVERED" ? ["Delivered at", at.DELIVERED || o.estimated_delivery_at]
+      : ["Arrives by", o.estimated_delivery_at];
+    const shown = cancelled ? STEPS.filter((s) => at[s]).concat("CANCELLED") : STEPS;
+    const steps = shown.map((s) => {
+      const cls = !at[s] ? "" : s === o.status && !ended(s) ? "now" : "done";
+      return `<li class="${cls}">${statusLabel(s)}${at[s] ? `<time>${esc(timeIST(at[s]))}</time>` : ""}</li>`;
+    }).join("");
+    el.classList.toggle("over", cancelled);
+    el.innerHTML = `<div class="tk-top">
+        <div><b>${head}</b>${ended(o.status) ? "" : '<span class="live">LIVE</span>'}<span class="from">${esc(o.restaurant_name)} · ${rupees(o.total)}</span></div>
+        <div class="by"><small>${when[0]}</small>${esc(timeIST(when[1]))}</div>
+      </div>
+      ${cancelled ? "" : `<div class="road" style="--progress:${PROGRESS[o.status] ?? 0}%"><span>${SCOOTER}</span></div>`}
+      <ol class="steps">${steps}</ol>
+      ${simSpeed > 1 && !cancelled ? `<p class="sim">Real-world ETA ~${o.eta_minutes} min · demo runs ${simSpeed}× faster</p>` : ""}`;
+  }
+
+  function updateCards(o) {
+    feed.querySelectorAll(`.track[data-order="${CSS.escape(String(o.order_id))}"]`).forEach((el) => drawTrack(el, o));
+  }
+
+  function watch(o) {
+    if (ended(o.status) || watched.has(o.order_id)) return;
+    const es = new EventSource(`/api/orders/${encodeURIComponent(o.order_id)}/stream`);
+    watched.set(o.order_id, es);
+    es.addEventListener("order", (e) => updateCards(JSON.parse(e.data)));
+    es.addEventListener("end", () => stopWatching(o.order_id));
+    // The server closes the stream every ~50 s on purpose; EventSource reconnects by
+    // itself. Only a refused stream (404, 401) leaves it closed.
+    es.addEventListener("error", () => { if (es.readyState === EventSource.CLOSED) watched.delete(o.order_id); });
+  }
+
+  function stopWatching(id) {
+    watched.get(id)?.close();
+    watched.delete(id);
   }
 
   // ---------- cart panel ----------
@@ -250,6 +298,7 @@
   }
 
   function clearFeed() {
+    [...watched.keys()].forEach(stopWatching);
     feed.querySelectorAll(".m").forEach((m) => m.remove());
     hello.hidden = false;
   }

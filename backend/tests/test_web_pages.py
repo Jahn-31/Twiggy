@@ -58,3 +58,13 @@ def test_chat_page_handles_every_event_genie_streams():
     script = (STATIC_DIR / "chat.js").read_text(encoding="utf-8")
     handled = set(re.findall(r'event === "([a-z_]+)"', script))
     assert sent <= handled, f"chat.js ignores {sent - handled}"
+
+
+def test_chat_page_handles_every_event_of_the_order_stream():
+    """The tracking card listens for each event GET /api/orders/{id}/stream sends."""
+    from app.commerce import tracking
+
+    sent = set(re.findall(r'_event\("([a-z_]+)"', Path(tracking.__file__).read_text(encoding="utf-8")))
+    assert sent == {"order", "end", "error"}
+    script = (STATIC_DIR / "chat.js").read_text(encoding="utf-8")
+    assert sent <= set(re.findall(r'addEventListener\("([a-z_]+)"', script))
