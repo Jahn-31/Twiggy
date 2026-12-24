@@ -16,7 +16,7 @@ def test_pages_are_served_as_html(api, path):
 
 
 def test_static_files_are_served(api):
-    for name in ("site.css", "api.js", "site.js", "auth.js", "favicon.svg"):
+    for name in ("site.css", "app.css", "api.js", "site.js", "auth.js", "profile.js", "favicon.svg"):
         assert api.get(f"/static/{name}").status_code == 200
 
 

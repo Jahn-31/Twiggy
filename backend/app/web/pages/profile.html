@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Profile · Twiggy</title>
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400..800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;600&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/site.css">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body class="app-page">
+<header class="topbar pad">
+  <a class="logo" href="/" aria-label="Twiggy home">tw<span class="i">ı<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17C4 8 10 3 18 2c-1 8-6 14-15 15Z" fill="#3d7a2e"/><path d="M4 16C8 11 11 8 15 5" stroke="#e4e8d3" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg></span>ggy</a>
+  <nav class="seg" aria-label="App">
+    <a href="/app">Genie</a>
+    <a href="/profile" aria-current="page">Profile</a>
+  </nav>
+  <div class="who-am-i"><span class="avatar" data-initial></span><button class="linkbtn" type="button" data-logout>Log out</button></div>
+</header>
+
+<main class="profile pad" hidden>
+  <div class="p-head rise">
+    <h1>Hi <span data-name>there</span>. <em>Here’s what Genie knows.</em></h1>
+    <p class="sub">Everything here is checked by the server on every order, whichever AI is doing the ordering.</p>
+  </div>
+
+  <div class="p-grid">
+    <form class="card sage rise" style="--d:.06s" data-form="rules" novalidate>
+      <div class="card-head">
+        <h2>Safety rules</h2>
+        <span class="hand-note">checked on every order</span>
+      </div>
+      <fieldset>
+        <legend>Diet</legend>
+        <div class="choices" role="radiogroup" aria-label="Diet">
+          <label class="choice"><input type="radio" name="diet" value="veg"><span><span class="veg"></span>Veg</span></label>
+          <label class="choice"><input type="radio" name="diet" value="eggetarian"><span>Eggetarian</span></label>
+          <label class="choice"><input type="radio" name="diet" value="jain"><span><span class="veg"></span>Jain</span></label>
+          <label class="choice"><input type="radio" name="diet" value="nonveg"><span>Non-veg</span></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Allergies</legend>
+        <div class="choices">
+          <label class="choice"><input class="allergen" type="checkbox" name="allergens" value="peanut"><span>Peanut</span></label>
+          <label class="choice"><input class="allergen" type="checkbox" name="allergens" value="tree_nut"><span>Tree nuts</span></label>
+          <label class="choice"><input class="allergen" type="checkbox" name="allergens" value="dairy"><span>Dairy</span></label>
+          <label class="choice"><input class="allergen" type="checkbox" name="allergens" value="gluten"><span>Gluten</span></label>
+          <label class="choice"><input class="allergen" type="checkbox" name="allergens" value="egg"><span>Egg</span></label>
+          <label class="choice"><input class="allergen" type="checkbox" name="allergens" value="soy"><span>Soy</span></label>
+          <label class="choice"><input class="allergen" type="checkbox" name="allergens" value="shellfish"><span>Shellfish</span></label>
+        </div>
+      </fieldset>
+      <label class="field"><span>Usual budget per order <small>(₹, leave empty for none)</small></span>
+        <input class="input" type="number" name="default_budget" min="1" max="100000" inputmode="numeric" placeholder="No budget"></label>
+      <p class="help">Genie can add an allergy or a stricter diet when you ask it to. Removing one can only be done here, so a chat message or a restaurant’s text can never switch a rule off.</p>
+      <div class="card-foot"><button class="pill primary" type="submit">Save rules <i aria-hidden="true">✓</i></button></div>
+    </form>
+
+    <form class="card rise" style="--d:.12s" data-form="delivery" novalidate>
+      <div class="card-head"><h2>You and your address</h2></div>
+      <label class="field"><span>Name</span><input class="input" name="name" maxlength="80" autocomplete="given-name"></label>
+      <div class="two">
+        <label class="field"><span>City</span><select class="input" name="city" required></select></label>
+        <label class="field"><span>Area</span><select class="input" name="area" required></select></label>
+      </div>
+      <label class="field"><span>Address <small>(flat, street)</small></span><input class="input" name="address_text" maxlength="300" autocomplete="street-address"></label>
+      <p class="help">Only restaurants in your city deliver to you. Delivery times are worked out from your area.</p>
+      <div class="card-foot"><span class="muted" data-email></span><button class="pill dark" type="submit">Save</button></div>
+    </form>
+  </div>
+
+  <section class="card wide rise" style="--d:.18s" id="tokens">
+    <div class="card-head">
+      <div>
+        <h2>Connect your AI</h2>
+        <p class="sub small">A token lets Claude, Cursor or any MCP client order for you, with the same safety rules. Make one per app, so you can switch one off without touching the others.</p>
+      </div>
+    </div>
+    <form class="token-new" data-form="token" novalidate>
+      <input class="input" name="name" maxlength="40" placeholder="Name it, e.g. Claude Desktop" aria-label="Token name">
+      <button class="pill primary" type="submit">Create token <i aria-hidden="true">+</i></button>
+    </form>
+    <div class="reveal" hidden>
+      <div class="reveal-top">
+        <b>Copy your token now.</b> It won’t be shown again; Twiggy keeps only a fingerprint of it.
+      </div>
+      <div class="secret"><code data-secret></code><button class="copy-btn" type="button" data-copy-secret>Copy</button></div>
+      <p class="help">Then add it to your client, as shown on the <a class="textlink" href="/#connect">home page</a>.</p>
+    </div>
+    <ul class="token-list" aria-live="polite"></ul>
+  </section>
+
+  <section class="card wide rise" style="--d:.24s">
+    <div class="card-head"><h2>Past orders</h2><a class="textlink" href="/app">Order something →</a></div>
+    <ul class="orders"></ul>
+  </section>
+</main>
+<script src="/static/api.js"></script>
+<script src="/static/profile.js"></script>
+</body>
+</html>

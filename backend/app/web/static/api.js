@@ -36,5 +36,38 @@ window.twiggy = (() => {
     return r.ok ? r.data : null;
   }
 
-  return { api, errorMessage, me };
+  // For text that goes into innerHTML: token names, restaurant names, anything not ours.
+  function esc(value) {
+    return String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  // Send signed-out visitors to the login page, then back here.
+  async function requireUser() {
+    const user = await me();
+    if (!user) location.replace(`/login?next=${encodeURIComponent(location.pathname)}`);
+    return user;
+  }
+
+  async function logout() {
+    await api("/api/auth/logout", { method: "POST" });
+    location.assign("/");
+  }
+
+  let toastTimer;
+  function toast(text, kind = "ok") {
+    let el = document.querySelector(".toast");
+    if (!el) {
+      el = document.createElement("div");
+      el.className = "toast";
+      el.setAttribute("role", "status");
+      document.body.append(el);
+    }
+    el.textContent = text;
+    el.dataset.kind = kind;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+  }
+
+  return { api, errorMessage, me, esc, requireUser, logout, toast };
 })();

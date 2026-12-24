@@ -24,6 +24,7 @@ PAGES = {
     "/": "landing.html",
     "/login": "login.html",
     "/signup": "signup.html",
+    "/profile": "profile.html",
 }
 
 
