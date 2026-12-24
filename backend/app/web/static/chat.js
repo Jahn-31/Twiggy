@@ -23,6 +23,10 @@
 
   let conversationId = null;
   let busy = false;
+  // The order simulator runs cooking and travel faster than real time (D-017).
+  // Say so on the card, or a 47-minute ETA arriving in 5 minutes looks like a bug.
+  const health = await api("/health");   // before any card is drawn, reloaded conversations included
+  const simSpeed = (health.ok && health.data.sim_speed) || 1;
 
   // ---------- page frame ----------
   document.querySelectorAll("[data-name]").forEach((el) => { el.textContent = user.name.split(" ")[0]; });
@@ -184,6 +188,12 @@
     el.className = "placed";
     el.innerHTML = `<div><b>Order placed</b><span>${esc(o.restaurant_name)} · ${rupees(o.total)}</span></div>
       <div class="by"><small>Arrives by</small>${esc(timeIST(o.estimated_delivery_at))}</div>`;
+    if (simSpeed > 1) {
+      const note = document.createElement("p");
+      note.className = "sim";
+      note.textContent = `Real-world ETA ~${o.eta_minutes} min · demo runs ${simSpeed}× faster`;
+      el.append(note);
+    }
     return el;
   }
 

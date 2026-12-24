@@ -72,11 +72,12 @@
 .nv::after { content: ""; width: 0; height: 0; border-left: 3.5px solid transparent; border-right: 3.5px solid transparent; border-bottom: 6px solid #9a3b1f; }
 .nv.egg { border-color: #c98a14; }
 .nv.egg::after { border-bottom-color: #c98a14; }
-.placed { display: flex; justify-content: space-between; align-items: center; gap: 16px; background: var(--sage); border-radius: 20px; padding: 14px 18px; max-width: 380px; }
+.placed { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 16px; background: var(--sage); border-radius: 20px; padding: 14px 18px; max-width: 380px; }
 .placed b { display: block; color: var(--leaf); }
 .placed span { font-size: 14px; color: var(--ink-2); }
 .placed .by { font: 700 22px/1 var(--sans); letter-spacing: -.03em; text-align: right; white-space: nowrap; }
 .placed .by small { display: block; font: 500 11px var(--sans); color: var(--muted); letter-spacing: 0; margin-bottom: 4px; }
+.placed .sim { flex-basis: 100%; font-size: 12px; color: var(--muted); border-top: 1px dashed var(--sage-2); padding-top: 8px; margin-top: 4px; }
 
 /* composer */
 .composer { margin: 0 18px 18px; display: flex; align-items: flex-end; gap: 8px; background: var(--cream-2); border-radius: 26px; padding: 7px 7px 7px 20px; transition: box-shadow .15s; }
