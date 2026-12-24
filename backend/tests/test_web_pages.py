@@ -1,6 +1,7 @@
 """The website is served by the same app: pages, static files, and no clash with the API."""
 
 import re
+from pathlib import Path
 
 import pytest
 
@@ -16,7 +17,7 @@ def test_pages_are_served_as_html(api, path):
 
 
 def test_static_files_are_served(api):
-    for name in ("site.css", "app.css", "api.js", "site.js", "auth.js", "profile.js", "favicon.svg"):
+    for name in ("site.css", "app.css", "api.js", "site.js", "auth.js", "profile.js", "chat.css", "chat.js", "favicon.svg"):
         assert api.get(f"/static/{name}").status_code == 200
 
 
@@ -44,3 +45,16 @@ def test_signup_form_offers_exactly_the_api_choices():
     allergens = set(re.findall(r'name="allergens" value="([^"]+)"', html))
     assert diets == {d.value for d in Diet}
     assert allergens == set(get_args(Allergen))
+
+
+def test_chat_page_handles_every_event_genie_streams():
+    """chat.js must draw every event the server can send, or part of a reply goes missing."""
+    from app.genie import agent, routes
+
+    sent = set()
+    for module in (agent, routes):
+        sent |= set(re.findall(r'"event": "([a-z_]+)"', Path(module.__file__).read_text(encoding="utf-8")))
+    assert sent >= {"conversation", "text", "tool_call", "tool_result", "cart", "error", "done"}
+    script = (STATIC_DIR / "chat.js").read_text(encoding="utf-8")
+    handled = set(re.findall(r'event === "([a-z_]+)"', script))
+    assert sent <= handled, f"chat.js ignores {sent - handled}"
