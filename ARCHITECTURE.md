@@ -189,7 +189,7 @@ sequenceDiagram
   participant S as Twiggy /mcp
   participant DB as Postgres
   A->>S: search_restaurants / get_menu
-  S-->>A: restaurants with safe dishes; menus with safe_for_you and the reason; no descriptions
+  S-->>A: restaurants with safe dishes, menus with safe_for_you and the reason, no descriptions
   A->>S: add_to_cart(dish_id)
   S->>S: guardrails: diet, allergens, city, open
   A->>S: preview_order
