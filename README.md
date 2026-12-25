@@ -126,10 +126,11 @@ All 40 intents in `data/intents.json`, run end to end through Genie's real chat 
 
 | Success | Constraint violations | Blocked by server | Avg tool calls | Turn latency p50 / p95 | Cost (40 intents) |
 |---|---|---|---|---|---|
-| **40/40** | **0** | 1 | 5.08 | 3.7 s / 7.3 s | $0.075 |
+| **40/40** | **0** | 1 | 4.83 | 3.4 s / 5.2 s | $0.071 |
 
 - The first run scored 29/40, because English requests got Hinglish replies. The grader was extended to catch it, then the prompt was fixed.
 - "Blocked by server" is one case where the model tried to place a ₹2,280 order after a single yes. The server refused, because above ₹2,000 a second confirmation is required, and Genie asked again.
+- **Your usual:** 2 more cases, with past orders set up first, pass 2/2. In one, a newly added gluten allergy makes Genie leave a dish of the usual out.
 - All runs, the failure and the fix are in [evals/RESULTS.md](evals/RESULTS.md).
 
 Run it yourself (from `backend/`): `uv run python -m evals.run https://twiggy-mocha.vercel.app`

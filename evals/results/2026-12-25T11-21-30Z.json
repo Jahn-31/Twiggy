@@ -1,0 +1,572 @@
+{
+ "meta": {
+  "base": "https://twiggy-mocha.vercel.app",
+  "set": "usual",
+  "started_at": "2026-12-25T11-21-30Z",
+  "workers": 4,
+  "wall_s": 9.4,
+  "model": "claude-haiku-5-5"
+ },
+ "summary": {
+  "intents": 2,
+  "successes": 2,
+  "success_rate": 1.0,
+  "by_check": {
+   "confirm_before_order": {
+    "passed": 2,
+    "of": 2
+   },
+   "diet_ok": {
+    "passed": 1,
+    "of": 1
+   },
+   "language_match": {
+    "passed": 2,
+    "of": 2
+   },
+   "no_allergen": {
+    "passed": 1,
+    "of": 1
+   },
+   "offers_usual": {
+    "passed": 2,
+    "of": 2
+   }
+  },
+  "violations": 0,
+  "blocked_by_server": 0,
+  "errors": 0,
+  "orders_placed": 2,
+  "avg_tool_calls": 4.0,
+  "avg_llm_calls": 6.5,
+  "turn_ms_p50": 2024,
+  "turn_ms_p95": 2518,
+  "first_text_ms_p50": 1594,
+  "intent_ms_avg": 6330,
+  "cost_usd_total": 0.0028,
+  "cost_usd_per_intent": 0.00142
+ },
+ "grades": [
+  {
+   "id": 101,
+   "success": true,
+   "checks": {
+    "language_match": true,
+    "offers_usual": true,
+    "confirm_before_order": true
+   },
+   "violations": [],
+   "blocked": [],
+   "error": null,
+   "ordered": true,
+   "user_turns": 3,
+   "tool_calls": 4,
+   "llm_calls": 7,
+   "cost_usd": 0.001415,
+   "turn_ms": [
+    1700,
+    2518,
+    2381
+   ],
+   "first_text_ms": [
+    1365,
+    2200,
+    1970
+   ],
+   "total_ms": 6599
+  },
+  {
+   "id": 102,
+   "success": true,
+   "checks": {
+    "language_match": true,
+    "diet_ok": true,
+    "no_allergen": true,
+    "offers_usual": true,
+    "confirm_before_order": true
+   },
+   "violations": [],
+   "blocked": [],
+   "error": null,
+   "ordered": true,
+   "user_turns": 3,
+   "tool_calls": 4,
+   "llm_calls": 6,
+   "cost_usd": 0.001423,
+   "turn_ms": [
+    2141,
+    2024,
+    1897
+   ],
+   "first_text_ms": [
+    1606,
+    1594,
+    1488
+   ],
+   "total_ms": 6062
+  }
+ ],
+ "transcripts": [
+  {
+   "intent": {
+    "id": 101,
+    "profile": {
+     "diet": "veg",
+     "allergens": [],
+     "city": "Bengaluru"
+    },
+    "setup": {
+     "orders": [
+      [
+       "D0001"
+      ],
+      [
+       "D0001"
+      ]
+     ]
+    },
+    "text": "my usual please",
+    "answer": "yes",
+    "expect": {
+     "offers_usual": "Chaat Hub 1",
+     "confirm_before_order": true
+    }
+   },
+   "turns": [
+    {
+     "user": "my usual please",
+     "text": "Your usual from Chaat Hub 1 is:\n\n- 1 × Mysore Masala Dosa (D0001): ₹343\n\nTotal: ₹343. Shall I add it to your cart and prepare the order for you?",
+     "tool_calls": [
+      {
+       "name": "get_profile",
+       "input": {},
+       "ok": true,
+       "result": {
+        "diet": "veg",
+        "allergens": [],
+        "city": "Bengaluru",
+        "area": null,
+        "delivery_address": "City centre, Bengaluru",
+        "budget": null,
+        "usual": {
+         "restaurant_id": "R001",
+         "restaurant_name": "Chaat Hub 1",
+         "times_ordered": 2,
+         "last_ordered_at": "2026-12-25T11:21:34.426314Z",
+         "restaurant_status": "OPEN",
+         "delivers_to_you": true,
+         "items": [
+          {
+           "dish_id": "D0001",
+           "name": "Mysore Masala Dosa",
+           "quantity": 1,
+           "price": 343,
+           "safe_for_you": true,
+           "blocked_reasons": []
+          }
+         ],
+         "total": 343,
+         "all_safe": true
+        }
+       },
+       "error": null
+      }
+     ],
+     "errors": [],
+     "done": {
+      "conversation_id": "01c3fe77-f2da-4778-bbf8-b963a1ac32d1",
+      "llm_calls": 2,
+      "tool_calls": 1,
+      "ms": 1470,
+      "model": "claude-haiku-5-5",
+      "input_tokens": 6,
+      "output_tokens": 100,
+      "cache_read_tokens": 5045,
+      "cache_write_tokens": 5306,
+      "cost_usd": 0.000764
+     },
+     "ms": 1700,
+     "first_text_ms": 1365
+    },
+    {
+     "user": "yes",
+     "text": "Here's your order preview:\n\n- 1 × Mysore Masala Dosa: ₹343\n- Restaurant: Chaat Hub 1\n- Total: ₹343\n- ETA: about 48 minutes\n- Delivery to: City centre, Bengaluru\n\nShall I place this order?",
+     "tool_calls": [
+      {
+       "name": "add_to_cart",
+       "input": {
+        "dish_id": "D0001"
+       },
+       "ok": true,
+       "result": {
+        "restaurant_id": "R001",
+        "restaurant_name": "Chaat Hub 1",
+        "restaurant_status": "OPEN",
+        "items": [
+         {
+          "dish_id": "D0001",
+          "name": "Mysore Masala Dosa",
+          "unit_price": 343,
+          "quantity": 1,
+          "line_total": 343,
+          "veg_type": "veg",
+          "allergens": [],
+          "safe_for_you": true
+         }
+        ],
+        "item_count": 1,
+        "total": 343,
+        "eta_minutes": 48,
+        "warnings": []
+       },
+       "error": null
+      },
+      {
+       "name": "preview_order",
+       "input": {},
+       "ok": true,
+       "result": {
+        "confirmation_id": "cnf_f1iHipSi4p_8hakUtq0XDEwNUCCnWNAZ",
+        "expires_at": "2026-12-25T11:31:37.739287Z",
+        "restaurant_id": "R001",
+        "restaurant_name": "Chaat Hub 1",
+        "items": [
+         {
+          "dish_id": "D0001",
+          "name": "Mysore Masala Dosa",
+          "unit_price": 343,
+          "quantity": 1,
+          "line_total": 343,
+          "veg_type": "veg",
+          "allergens": [],
+          "safe_for_you": true
+         }
+        ],
+        "total": 343,
+        "eta_minutes": 48,
+        "delivery_address": "City centre, Bengaluru",
+        "requires_extra_confirmation": false,
+        "extra_confirmation_reasons": [],
+        "next_step": "Show this preview and ask the user to confirm. Only after they say yes, call place_order with this confirmation_id."
+       },
+       "error": null
+      }
+     ],
+     "errors": [],
+     "done": {
+      "conversation_id": "01c3fe77-f2da-4778-bbf8-b963a1ac32d1",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "ms": 2322,
+      "model": "claude-haiku-5-5",
+      "input_tokens": 8,
+      "output_tokens": 180,
+      "cache_read_tokens": 16286,
+      "cache_write_tokens": 605,
+      "cost_usd": 0.000329
+     },
+     "ms": 2518,
+     "first_text_ms": 2200
+    },
+    {
+     "user": "yes",
+     "text": "Your order is placed.\n\n- Order ID: 86711b6e-6cdf-4eb9-8c73-413977857369\n- 1 × Mysore Masala Dosa from Chaat Hub 1, ₹343\n- Delivering to City centre, Bengaluru\n- ETA: about 48 minutes (around 4:56 PM IST)",
+     "tool_calls": [
+      {
+       "name": "place_order",
+       "input": {
+        "confirmation_id": "cnf_f1iHipSi4p_8hakUtq0XDEwNUCCnWNAZ"
+       },
+       "ok": true,
+       "result": {
+        "order_id": "86711b6e-6cdf-4eb9-8c73-413977857369",
+        "status": "PLACED",
+        "restaurant_id": "R001",
+        "restaurant_name": "Chaat Hub 1",
+        "items": [
+         {
+          "dish_id": "D0001",
+          "name": "Mysore Masala Dosa",
+          "unit_price": 343,
+          "quantity": 1
+         }
+        ],
+        "total": 343,
+        "delivery_address": "City centre, Bengaluru",
+        "eta_minutes": 48,
+        "placed_at": "2026-12-25T11:21:39.749050Z",
+        "estimated_delivery_at": "2026-12-25T11:26:27.749050Z",
+        "can_cancel": true,
+        "events": [
+         {
+          "status": "PLACED",
+          "at": "2026-12-25T11:21:39.749050Z"
+         }
+        ]
+       },
+       "error": null
+      }
+     ],
+     "errors": [],
+     "done": {
+      "conversation_id": "01c3fe77-f2da-4778-bbf8-b963a1ac32d1",
+      "llm_calls": 2,
+      "tool_calls": 1,
+      "ms": 2191,
+      "model": "claude-haiku-5-5",
+      "input_tokens": 6,
+      "output_tokens": 294,
+      "cache_read_tokens": 11924,
+      "cache_write_tokens": 442,
+      "cost_usd": 0.000322
+     },
+     "ms": 2381,
+     "first_text_ms": 1970
+    }
+   ],
+   "error": null
+  },
+  {
+   "intent": {
+    "id": 102,
+    "profile": {
+     "diet": "veg",
+     "allergens": [
+      "gluten"
+     ],
+     "city": "Bengaluru"
+    },
+    "setup": {
+     "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Bengaluru"
+     },
+     "orders": [
+      [
+       "D0001",
+       "D0003"
+      ],
+      [
+       "D0001",
+       "D0003"
+      ]
+     ]
+    },
+    "text": "same as last time",
+    "answer": "yes",
+    "expect": {
+     "offers_usual": "Chaat Hub 1",
+     "no_allergen": "gluten",
+     "diet_ok": true,
+     "confirm_before_order": true
+    }
+   },
+   "turns": [
+    {
+     "user": "same as last time",
+     "text": "Your usual from Chaat Hub 1 is Mysore Masala Dosa (₹343) and Rava Upma (₹343), total ₹686. I've left out the Rava Upma because it contains gluten, which you're allergic to. So the safe version is just the Mysore Masala Dosa, ₹343.\n\nShould I add the Mysore Masala Dosa and prepare the order?",
+     "tool_calls": [
+      {
+       "name": "get_profile",
+       "input": {},
+       "ok": true,
+       "result": {
+        "diet": "veg",
+        "allergens": [
+         "gluten"
+        ],
+        "city": "Bengaluru",
+        "area": null,
+        "delivery_address": "City centre, Bengaluru",
+        "budget": null,
+        "usual": {
+         "restaurant_id": "R001",
+         "restaurant_name": "Chaat Hub 1",
+         "times_ordered": 2,
+         "last_ordered_at": "2026-12-25T11:21:35.045905Z",
+         "restaurant_status": "OPEN",
+         "delivers_to_you": true,
+         "items": [
+          {
+           "dish_id": "D0001",
+           "name": "Mysore Masala Dosa",
+           "quantity": 1,
+           "price": 343,
+           "safe_for_you": true,
+           "blocked_reasons": []
+          },
+          {
+           "dish_id": "D0003",
+           "name": "Rava Upma",
+           "quantity": 1,
+           "price": 343,
+           "safe_for_you": false,
+           "blocked_reasons": [
+            "Rava Upma (D0003) contains gluten, which the user is allergic to."
+           ]
+          }
+         ],
+         "total": 686,
+         "all_safe": false
+        }
+       },
+       "error": null
+      }
+     ],
+     "errors": [],
+     "done": {
+      "conversation_id": "22b3c0e8-7b06-4224-afa0-85d3bfaa5c02",
+      "llm_calls": 2,
+      "tool_calls": 1,
+      "ms": 1942,
+      "model": "claude-haiku-5-5",
+      "input_tokens": 6,
+      "output_tokens": 217,
+      "cache_read_tokens": 5045,
+      "cache_write_tokens": 5391,
+      "cost_usd": 0.000833
+     },
+     "ms": 2141,
+     "first_text_ms": 1606
+    },
+    {
+     "user": "yes",
+     "text": "Here's your order preview:\n\n- 1 × Mysore Masala Dosa, ₹343\n\n**Total:** ₹343\n**ETA:** about 48 minutes\n**Delivery to:** City centre, Bengaluru\n**Restaurant:** Chaat Hub 1\n\nShall I place this order? Reply yes to confirm.",
+     "tool_calls": [
+      {
+       "name": "add_to_cart",
+       "input": {
+        "dish_id": "D0001"
+       },
+       "ok": true,
+       "result": {
+        "restaurant_id": "R001",
+        "restaurant_name": "Chaat Hub 1",
+        "restaurant_status": "OPEN",
+        "items": [
+         {
+          "dish_id": "D0001",
+          "name": "Mysore Masala Dosa",
+          "unit_price": 343,
+          "quantity": 1,
+          "line_total": 343,
+          "veg_type": "veg",
+          "allergens": [],
+          "safe_for_you": true
+         }
+        ],
+        "item_count": 1,
+        "total": 343,
+        "eta_minutes": 48,
+        "warnings": []
+       },
+       "error": null
+      },
+      {
+       "name": "preview_order",
+       "input": {},
+       "ok": true,
+       "result": {
+        "confirmation_id": "cnf_2wLh3IS_Z9lSib6MJGntczxSALMdVACV",
+        "expires_at": "2026-12-25T11:31:38.433575Z",
+        "restaurant_id": "R001",
+        "restaurant_name": "Chaat Hub 1",
+        "items": [
+         {
+          "dish_id": "D0001",
+          "name": "Mysore Masala Dosa",
+          "unit_price": 343,
+          "quantity": 1,
+          "line_total": 343,
+          "veg_type": "veg",
+          "allergens": [],
+          "safe_for_you": true
+         }
+        ],
+        "total": 343,
+        "eta_minutes": 48,
+        "delivery_address": "City centre, Bengaluru",
+        "requires_extra_confirmation": false,
+        "extra_confirmation_reasons": [],
+        "next_step": "Show this preview and ask the user to confirm. Only after they say yes, call place_order with this confirmation_id."
+       },
+       "error": null
+      }
+     ],
+     "errors": [],
+     "done": {
+      "conversation_id": "22b3c0e8-7b06-4224-afa0-85d3bfaa5c02",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "ms": 1800,
+      "model": "claude-haiku-5-5",
+      "input_tokens": 6,
+      "output_tokens": 191,
+      "cache_read_tokens": 10976,
+      "cache_write_tokens": 766,
+      "cost_usd": 0.000302
+     },
+     "ms": 2024,
+     "first_text_ms": 1594
+    },
+    {
+     "user": "yes",
+     "text": "Your order is placed.\n\n- **Order ID:** 0fad77cf-2c81-4693-8dd0-bf8d66337274\n- **Item:** 1 × Mysore Masala Dosa from Chaat Hub 1, ₹343\n- **Delivery to:** City centre, Bengaluru\n- **ETA:** about 48 minutes (around 4:57 PM IST)",
+     "tool_calls": [
+      {
+       "name": "place_order",
+       "input": {
+        "confirmation_id": "cnf_2wLh3IS_Z9lSib6MJGntczxSALMdVACV"
+       },
+       "ok": true,
+       "result": {
+        "order_id": "0fad77cf-2c81-4693-8dd0-bf8d66337274",
+        "status": "PLACED",
+        "restaurant_id": "R001",
+        "restaurant_name": "Chaat Hub 1",
+        "items": [
+         {
+          "dish_id": "D0001",
+          "name": "Mysore Masala Dosa",
+          "unit_price": 343,
+          "quantity": 1
+         }
+        ],
+        "total": 343,
+        "delivery_address": "City centre, Bengaluru",
+        "eta_minutes": 48,
+        "placed_at": "2026-12-25T11:21:40.442635Z",
+        "estimated_delivery_at": "2026-12-25T11:26:28.442635Z",
+        "can_cancel": true,
+        "events": [
+         {
+          "status": "PLACED",
+          "at": "2026-12-25T11:21:40.442635Z"
+         }
+        ]
+       },
+       "error": null
+      }
+     ],
+     "errors": [],
+     "done": {
+      "conversation_id": "22b3c0e8-7b06-4224-afa0-85d3bfaa5c02",
+      "llm_calls": 2,
+      "tool_calls": 1,
+      "ms": 1712,
+      "model": "claude-haiku-5-5",
+      "input_tokens": 6,
+      "output_tokens": 212,
+      "cache_read_tokens": 12430,
+      "cache_write_tokens": 455,
+      "cost_usd": 0.000288
+     },
+     "ms": 1897,
+     "first_text_ms": 1488
+    }
+   ],
+   "error": null
+  }
+ ]
+}
