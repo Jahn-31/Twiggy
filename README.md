@@ -166,7 +166,7 @@ Open http://127.0.0.1:8000. For local http, set `COOKIE_SECURE=false` in `.env`,
 - `uv run python -m scripts.genie_chat <URL> --diet veg --allergens peanut`: chat with Genie in a terminal.
 - `uv run python -m scripts.smoke_live <URL>`: end-to-end check of a deployment, the way a grader would.
 
-**Tests:** `uv run pytest`. There are 267 tests, run against a real Postgres (the Neon `dev` branch), not mocks. They cover:
+**Tests:** `uv run pytest`. There are 271 tests, run against a real Postgres (the Neon `dev` branch), not mocks. They cover:
 - the MCP server through the official MCP client;
 - every confirmation-id trap;
 - allergen, diet and budget traps;
