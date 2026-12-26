@@ -8,6 +8,7 @@ from sqlalchemy import delete, select
 
 from app.auth import eval_token
 from app.auth.tokens import hash_token
+from app.config import settings
 from app.db.models import ApiToken, TokenKind, User
 from tests.conftest import requires_db
 
@@ -127,3 +128,10 @@ def test_old_eval_users_are_cleaned_up(eval_api, make_user, db):
     assert db.get(User, old_id) is None
     assert db.get(User, recent_id) is not None
     assert db.get(User, real_id) is not None  # real users are never touched
+
+
+def test_ip_hash_refuses_an_empty_secret(monkeypatch):
+    # Without the key the hash of an IPv4 address could be reversed by trying them all.
+    monkeypatch.setattr(settings, "jwt_secret", "")
+    with pytest.raises(RuntimeError, match="JWT_SECRET"):
+        eval_token.hash_ip("203.0.113.7")

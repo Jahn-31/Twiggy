@@ -17,7 +17,8 @@ ISSUER = "twiggy"
 COOKIE_NAME = "twiggy_session"
 
 
-def _secret() -> str:
+def secret() -> str:
+    """JWT_SECRET, or an error: an empty key would sign sessions and hash IPs with no secret at all."""
     if not settings.jwt_secret:
         raise RuntimeError("JWT_SECRET is not set (backend/.env).")
     return settings.jwt_secret
@@ -31,14 +32,14 @@ def create_session_token(user_id: uuid.UUID, now: datetime | None = None) -> str
         "iat": now,
         "exp": now + timedelta(hours=settings.session_ttl_hours),
     }
-    return jwt.encode(payload, _secret(), algorithm=ALGORITHM)
+    return jwt.encode(payload, secret(), algorithm=ALGORITHM)
 
 
 def read_session_token(token: str) -> uuid.UUID | None:
     """User id if the token is genuine and unexpired, else None. Never raises."""
     try:
         payload = jwt.decode(
-            token, _secret(), algorithms=[ALGORITHM], issuer=ISSUER,
+            token, secret(), algorithms=[ALGORITHM], issuer=ISSUER,
             options={"require": ["sub", "exp", "iss"]},
         )
         return uuid.UUID(payload["sub"])

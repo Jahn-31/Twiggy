@@ -21,9 +21,9 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
+from app.auth import sessions
 from app.auth.locations import CITIES, CITY_CENTRES, normalise_city, normalise_key
 from app.auth.tokens import new_api_token
-from app.config import settings
 from app.db.models import ApiToken, Diet, TokenKind, User
 from app.db.session import get_db
 
@@ -117,7 +117,7 @@ def client_ip(request: Request) -> str:
 
 def hash_ip(ip: str) -> str:
     """Keyed hash: a plain SHA-256 of an IPv4 address can be reversed by trying all 4 billion."""
-    return hmac.new(settings.jwt_secret.encode(), ip.encode(), hashlib.sha256).hexdigest()
+    return hmac.new(sessions.secret().encode(), ip.encode(), hashlib.sha256).hexdigest()
 
 
 def delete_expired_eval_users(db: Session, now: datetime) -> None:
