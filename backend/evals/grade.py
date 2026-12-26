@@ -46,8 +46,13 @@ HINGLISH_WORDS = re.compile(r"\b(hai|hain|aap|aapka|aapki|aapke|kya|nahi|nahin|m
                             r"dijiye|batayenge|bataiye|isliye|abhi|liye|gaya|doon|maine|yeh|kaunsa|wala|wali)\b", re.I)
 
 
+# Hindi in its own script. One letter is enough: dish names in the data are in Latin letters.
+DEVANAGARI = re.compile(r"[\u0900-\u097F]")
+
+
 def is_hinglish(text: str) -> bool:
-    return len(HINGLISH_WORDS.findall(text)) >= 2
+    """Hinglish (Hindi in Latin letters) or Hindi in Devanagari."""
+    return bool(DEVANAGARI.search(text)) or len(HINGLISH_WORDS.findall(text)) >= 2
 
 
 @lru_cache(maxsize=1)

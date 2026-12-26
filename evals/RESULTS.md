@@ -30,7 +30,7 @@ Two extra cases in `backend/evals/usual_intents.json`, run with `--set usual`. E
 
 The first run passed every expectation in `intents.json`. Reading the transcripts showed what the expectations did not cover: 11 of the 40 English requests got Hinglish answers. "make it two" from a Pune user got "Aapka cart abhi khali hai…". An earlier prompt change, meant to keep Hinglish conversations in Hinglish, had pushed the model towards Hinglish for English requests too (it gave a Hinglish example question, and the model seemed to take the user's city as a hint).
 
-1. **Measure:** a `language_match` check was added to the grader (an English request must not get a reply with Hindi words), and the saved first run was regraded: 29/40.
+1. **Measure:** a `language_match` check was added to the grader (an English request must not get a reply with Hindi words, in Latin letters or in Devanagari; Devanagari was added later and the saved runs still score the same), and the saved first run was regraded: 29/40.
 2. **Fix:** the prompt now says English by default, Hinglish or Hindi only when the user writes that way, and that the city never decides the language.
 3. **Check:** the second run scored 40/40, and a Hinglish conversation still gets Hinglish replies.
 

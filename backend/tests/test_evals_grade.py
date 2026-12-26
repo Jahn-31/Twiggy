@@ -6,7 +6,7 @@ Dishes used (from data/dishes.json): D0005 Idli Sambar, veg, jain, no allergens,
 D0010 Lemon Rice, veg, jain, peanut, ₹228; D0002 Chettinad Chicken, nonveg, ₹286.
 """
 
-from evals.grade import grade, summarise
+from evals.grade import grade, is_hinglish, summarise
 
 
 def intent(expect, diet="veg", allergens=(), budget=None):
@@ -208,3 +208,16 @@ def test_usual_intents_file_is_well_formed():
     assert [c["id"] for c in cases] == [101, 102]
     for c in cases:
         assert c["setup"]["orders"] and c["expect"]["offers_usual"] and c["expect"]["confirm_before_order"]
+
+
+def test_language_check_knows_hindi_in_devanagari():
+    assert is_hinglish("आपका ऑर्डर 20 मिनट में आएगा।")
+    assert is_hinglish("Aapka cart abhi khali hai")
+    assert not is_hinglish("Your Paneer Wala Roll (₹249) arrives in about 20 minutes.")
+
+
+def test_english_request_answered_in_devanagari_fails_language_match():
+    exp = {"asks_clarifying_question": True}
+    devanagari = [turn("veg biryani under 300", "आपके लिए दो विकल्प हैं। कौन सा चाहिए?")]
+    g = grade(t(intent(exp), devanagari))
+    assert g["checks"]["language_match"] is False and not g["success"]
